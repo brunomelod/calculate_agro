@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
-from typing import List
+from typing import List, Optional
 import sys
 from pathlib import Path
 
@@ -39,9 +39,9 @@ class AreaRequest(BaseModel):
     coordinates: List[Coordinate] = Field(..., min_items=3)
     start_date: str
     end_date: str
-    clay_fraction: float = Field(..., ge=0, le=1)
-    temperature: float
-    precipitation: float
+    clay_fraction: Optional[float] = Field(None, ge=0, le=1)
+    temperature: Optional[float] = None
+    precipitation: Optional[float] = None
 
 
 @app.get("/")
@@ -78,11 +78,11 @@ async def calculate_carbon_balance(request: AreaRequest):
             longitude=center_lon,
             start_date=request.start_date,
             end_date=request.end_date,
+            client_id=SENTINEL_HUB_CLIENT_ID,
+            client_secret=SENTINEL_HUB_CLIENT_SECRET,
             clay_fraction=request.clay_fraction,
             temperature=request.temperature,
             precipitation=request.precipitation,
-            client_id=SENTINEL_HUB_CLIENT_ID,
-            client_secret=SENTINEL_HUB_CLIENT_SECRET,
             buffer_size=buffer_size
         )
         

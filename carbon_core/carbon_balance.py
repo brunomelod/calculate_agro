@@ -3,7 +3,7 @@ from .constants import FC, CO2_EQ
 from .biomass import ndvi_to_biomass
 from .soil import stabilization_factor
 from .climate import decomposition_loss
-from .data_sources import fetch_ndvi_from_sentinel2
+from .data_sources import fetch_ndvi_from_sentinel2, get_clay_fraction, get_climate_data
 
 
 def calculate_annual_carbon_balance(
@@ -56,32 +56,36 @@ def calculate_annual_carbon_balance_from_location(
     longitude: float,
     start_date: str,
     end_date: str,
-    clay_fraction: float,
-    temperature: float,
-    precipitation: float,
     client_id: str,
     client_secret: str,
+    clay_fraction: Optional[float] = None,
+    temperature: Optional[float] = None,
+    precipitation: Optional[float] = None,
     buffer_size: float = 0.01,
     max_cloud_coverage: int = 20
 ) -> dict:
     """
-    Calcula o balanço de carbono usando dados reais de NDVI do Sentinel-2.
+    Calcula o balanço de carbono usando dados reais.
+    Se parâmetros não forem fornecidos, busca automaticamente:
+    - clay_fraction: do SoilGrids via GEE
+    - temperature: do TerraClimate via GEE
+    - precipitation: do TerraClimate via GEE
     
     Args:
         latitude: Latitude da área (graus decimais)
         longitude: Longitude da área (graus decimais)
         start_date: Data inicial (formato: 'YYYY-MM-DD')
         end_date: Data final (formato: 'YYYY-MM-DD')
-        clay_fraction: Fração de argila no solo (0-1)
-        temperature: Temperatura média anual (°C)
-        precipitation: Precipitação anual (mm)
         client_id: Client ID do Sentinel Hub
         client_secret: Client Secret do Sentinel Hub
+        clay_fraction: Fração de argila no solo (0-1). Se None, busca automaticamente.
+        temperature: Temperatura média anual (°C). Se None, busca automaticamente.
+        precipitation: Precipitação anual (mm). Se None, busca automaticamente.
         buffer_size: Tamanho do buffer em graus (padrão ~1km)
         max_cloud_coverage: Cobertura de nuvens máxima (%)
     
     Returns:
-        dict com resultados do balanço de carbono + metadados do NDVI
+        dict com resultados do balanço de carbono + metadados
     """
     ndvi_data = fetch_ndvi_from_sentinel2(
         latitude=latitude,
@@ -93,6 +97,19 @@ def calculate_annual_carbon_balance_from_location(
         buffer_size=buffer_size,
         max_cloud_coverage=max_cloud_coverage
     )
+    
+    if clay_fraction is None:
+        clay_fraction = get_clay_fraction(latitude, longitude)
+        print(f"📊 Fração de argila obtida automaticamente: {clay_fraction:.3f}")
+    
+    if temperature is None or precipitation is None:
+        temp, precip = get_climate_data(latitude, longitude, start_date, end_date)
+        if temperature is None:
+            temperature = temp
+            print(f"🌡️  Temperatura obtida automaticamente: {temperature:.1f}°C")
+        if precipitation is None:
+            precipitation = precip
+            print(f"🌧️  Precipitação obtida automaticamente: {precipitation:.0f} mm")
     
     result = calculate_annual_carbon_balance(
         ndvi_mean=ndvi_data["ndvi_mean"],
@@ -106,5 +123,8 @@ def calculate_annual_carbon_balance_from_location(
         "dates": ndvi_data["dates"],
         "values": ndvi_data["ndvi_values"]
     }
+    result["clay_fraction_used"] = clay_fraction
+    result["temperature_used"] = temperature
+    result["precipitation_used"] = precipitation
     
     return result

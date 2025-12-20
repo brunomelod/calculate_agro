@@ -1,0 +1,115 @@
+import ee
+from pathlib import Path
+from typing import Tuple
+from datetime import datetime
+import sys
+
+project_root = Path(__file__).parent.parent.parent
+service_account_file = project_root / "projeto-agro-481817-7e9c2f00946b.json"
+
+_ee_initialized = False
+
+
+def _initialize_ee():
+    """Inicializa Google Earth Engine com Service Account."""
+    global _ee_initialized
+    
+    if _ee_initialized:
+        return
+    
+    try:
+        if service_account_file.exists():
+            credentials = ee.ServiceAccountCredentials(
+                None,
+                str(service_account_file)
+            )
+            ee.Initialize(credentials)
+            _ee_initialized = True
+        else:
+            try:
+                ee.Initialize()
+                _ee_initialized = True
+            except Exception as e:
+                raise Exception(
+                    f"Arquivo de Service Account não encontrado: {service_account_file}\n"
+                    f"Erro ao inicializar GEE: {e}"
+                )
+    except Exception as e:
+        raise Exception(f"Erro ao inicializar Google Earth Engine: {e}")
+
+
+def get_climate_data(
+    latitude: float,
+    longitude: float,
+    start_date: str,
+    end_date: str
+) -> Tuple[float, float]:
+    """
+    Busca temperatura média e precipitação anual via Google Earth Engine (TerraClimate).
+    
+    Args:
+        latitude: Latitude em graus decimais
+        longitude: Longitude em graus decimais
+        start_date: Data inicial (formato: 'YYYY-MM-DD')
+        end_date: Data final (formato: 'YYYY-MM-DD')
+    
+    Returns:
+        Tuple (temperature_celsius, precipitation_mm)
+    """
+    _initialize_ee()
+    
+    try:
+        terraclimate = ee.ImageCollection("IDAHO_EPSCOR/TERRACLIMATE")
+        point = ee.Geometry.Point([longitude, latitude])
+        
+        start = datetime.strptime(start_date, "%Y-%m-%d")
+        end = datetime.strptime(end_date, "%Y-%m-%d")
+        
+        filtered = terraclimate.filterDate(start_date, end_date)
+        
+        temp_max = filtered.select('tmmx').mean()
+        temp_min = filtered.select('tmmn').mean()
+        precipitation = filtered.select('pr').sum()
+        
+        temp_max_result = temp_max.reduceRegion(
+            reducer=ee.Reducer.first(),
+            geometry=point,
+            scale=4000,
+            maxPixels=1e9
+        ).getInfo()
+        
+        temp_min_result = temp_min.reduceRegion(
+            reducer=ee.Reducer.first(),
+            geometry=point,
+            scale=4000,
+            maxPixels=1e9
+        ).getInfo()
+        
+        precip_result = precipitation.reduceRegion(
+            reducer=ee.Reducer.first(),
+            geometry=point,
+            scale=4000,
+            maxPixels=1e9
+        ).getInfo()
+        
+        temp_max_val = temp_max_result.get('tmmx')
+        temp_min_val = temp_min_result.get('tmmn')
+        precip_val = precip_result.get('pr')
+        
+        if temp_max_val is not None and temp_min_val is not None:
+            temp_mean = (temp_max_val + temp_min_val) / 2.0
+            temperature = round(temp_mean / 10.0, 1)
+        else:
+            temperature = 22.0
+        
+        if precip_val is not None:
+            precipitation = round(precip_val, 0)
+        else:
+            precipitation = 1200.0
+        
+        return (temperature, precipitation)
+        
+    except Exception as e:
+        print(f"⚠️  Erro ao buscar dados climáticos do GEE: {e}")
+        return (22.0, 1200.0)
+

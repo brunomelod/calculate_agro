@@ -130,13 +130,17 @@ async function calculateCarbonBalance(e) {
     
     const area = calculateArea();
     
+    const clayFractionValue = document.getElementById('clayFraction').value;
+    const temperatureValue = document.getElementById('temperature').value;
+    const precipitationValue = document.getElementById('precipitation').value;
+    
     const requestData = {
         coordinates: coordinates.map(c => ({ lat: c[0], lon: c[1] })),
         start_date: document.getElementById('startDate').value,
         end_date: document.getElementById('endDate').value,
-        clay_fraction: parseFloat(document.getElementById('clayFraction').value),
-        temperature: parseFloat(document.getElementById('temperature').value),
-        precipitation: parseFloat(document.getElementById('precipitation').value)
+        clay_fraction: clayFractionValue ? parseFloat(clayFractionValue) : null,
+        temperature: temperatureValue ? parseFloat(temperatureValue) : null,
+        precipitation: precipitationValue ? parseFloat(precipitationValue) : null
     };
     
     const resultsDiv = document.getElementById('results');
