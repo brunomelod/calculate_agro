@@ -68,11 +68,23 @@ def get_clay_fraction(
             maxPixels=1e9
         ).getInfo()
         
-        clay_percent = result.get(depth_band)
+        clay_value = result.get(depth_band)
         
-        if clay_percent is not None:
-            return round(clay_percent / 100.0, 3)
+        print(f"🔍 Valor bruto de argila do SoilGrids: {clay_value}")
+        
+        if clay_value is not None:
+            if clay_value > 100:
+                clay_fraction = round(clay_value / 100.0, 3)
+            elif clay_value > 1.0:
+                clay_fraction = round(clay_value / 100.0, 3)
+            else:
+                clay_fraction = round(clay_value, 3)
+            
+            clay_fraction = max(0.0, min(1.0, clay_fraction))
+            print(f"✅ Fração de argila calculada: {clay_fraction} ({clay_fraction*100:.1f}%)")
+            return clay_fraction
         else:
+            print(f"⚠️  Valor de argila None, usando padrão 0.35")
             return 0.35
             
     except Exception as e:

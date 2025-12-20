@@ -28,6 +28,27 @@
             <div class="form-container">
                 <form id="carbonForm">
                     <div class="form-group">
+                        <label>Ou informe coordenadas diretamente:</label>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <div>
+                                <label style="font-size: 0.9em; display: block; margin-bottom: 5px;">Latitude:</label>
+                                <input type="number" id="latitude" step="0.0001" placeholder="Ex: -23.5505" style="width: 100%;">
+                            </div>
+                            <div>
+                                <label style="font-size: 0.9em; display: block; margin-bottom: 5px;">Longitude:</label>
+                                <input type="number" id="longitude" step="0.0001" placeholder="Ex: -46.6333" style="width: 100%;">
+                            </div>
+                        </div>
+                        <button type="button" id="useCoordinatesBtn" class="btn btn-secondary" style="margin-top: 10px; width: auto;">
+                            Usar Coordenadas
+                        </button>
+                    </div>
+                    
+                    <div id="locationInfo" style="margin-top: 10px; padding: 10px; background: #e7f3ff; border-radius: 5px; display: none; border-left: 4px solid #2196F3;">
+                        <strong>📍 Localização:</strong> <span id="locationName">Carregando...</span>
+                    </div>
+                    
+                    <div class="form-group" style="margin-top: 20px; padding-top: 20px; border-top: 2px solid #dee2e6;">
                         <label>Data Inicial:</label>
                         <input type="date" id="startDate" required>
                     </div>

@@ -4,6 +4,7 @@ from .biomass import ndvi_to_biomass
 from .soil import stabilization_factor
 from .climate import decomposition_loss
 from .data_sources import fetch_ndvi_from_sentinel2, get_clay_fraction, get_climate_data
+from .uncertainty import monte_carlo_carbon_balance
 
 
 def calculate_annual_carbon_balance(
@@ -118,6 +119,15 @@ def calculate_annual_carbon_balance_from_location(
         precipitation=precipitation
     )
     
+    uncertainty_result = monte_carlo_carbon_balance(
+        ndvi_mean=ndvi_data["ndvi_mean"],
+        clay_fraction=clay_fraction,
+        temperature=temperature,
+        precipitation=precipitation,
+        n_simulations=10000
+    )
+    
+    result["uncertainty"] = uncertainty_result
     result["ndvi_metadata"] = ndvi_data["metadata"]
     result["ndvi_timeseries"] = {
         "dates": ndvi_data["dates"],

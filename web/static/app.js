@@ -79,6 +79,10 @@ function clearArea() {
         polygonLayer = null;
     }
     
+    document.getElementById('latitude').value = '';
+    document.getElementById('longitude').value = '';
+    document.getElementById('locationInfo').style.display = 'none';
+    
     updateAreaDisplay();
     updateCalculateButton();
     document.getElementById('results').classList.add('hidden');
@@ -186,6 +190,17 @@ function displayResults(data) {
         return value;
     };
     
+    const formatUncertainty = (uncertaintyData) => {
+        if (!uncertaintyData) return '';
+        return `
+            <small style="color: #666; display: block; margin-top: 4px;">
+                (±${uncertaintyData.uncertainty_pct}%, 95% CI: ${uncertaintyData.ci_95_lower} - ${uncertaintyData.ci_95_upper})
+            </small>
+        `;
+    };
+    
+    const uncertainty = data.uncertainty || {};
+    
     resultsDiv.innerHTML = `
         <h3>📊 Resultados do Cálculo</h3>
         <div class="result-item">
@@ -194,28 +209,36 @@ function displayResults(data) {
         </div>
         <div class="result-item">
             <span class="result-label">Biomassa:</span>
-            <span class="result-value">${formatValue(data.biomass_t_ha)} t/ha</span>
+            <span class="result-value">${formatValue(data.biomass_t_ha)} t/ha${formatUncertainty(uncertainty.biomass_t_ha)}</span>
         </div>
         <div class="result-item">
             <span class="result-label">Entrada de Carbono:</span>
-            <span class="result-value">${formatValue(data.carbon_input_tC_ha)} tC/ha</span>
+            <span class="result-value">${formatValue(data.carbon_input_tC_ha)} tC/ha${formatUncertainty(uncertainty.carbon_input_tC_ha)}</span>
         </div>
         <div class="result-item">
             <span class="result-label">Carbono Estabilizado:</span>
-            <span class="result-value">${formatValue(data.stabilized_carbon_tC_ha)} tC/ha</span>
+            <span class="result-value">${formatValue(data.stabilized_carbon_tC_ha)} tC/ha${formatUncertainty(uncertainty.stabilized_carbon_tC_ha)}</span>
         </div>
         <div class="result-item">
             <span class="result-label">Perda de Carbono:</span>
-            <span class="result-value">${formatValue(data.carbon_loss_tC_ha)} tC/ha</span>
+            <span class="result-value">${formatValue(data.carbon_loss_tC_ha)} tC/ha${formatUncertainty(uncertainty.carbon_loss_tC_ha)}</span>
         </div>
-        <div class="result-item">
-            <span class="result-label">Δ SOC (Balanço Líquido):</span>
-            <span class="result-value">${formatValue(data.delta_soc_tC_ha)} tC/ha</span>
+        <div class="result-item" style="border-top: 2px solid #4CAF50; padding-top: 10px; margin-top: 10px;">
+            <span class="result-label"><strong>Δ SOC (Balanço Líquido):</strong></span>
+            <span class="result-value"><strong>${formatValue(data.delta_soc_tC_ha)} tC/ha</strong>${formatUncertainty(uncertainty.delta_soc_tC_ha)}</span>
         </div>
-        <div class="result-item">
-            <span class="result-label">CO₂ Equivalente:</span>
-            <span class="result-value">${formatValue(data.co2e_t_ha)} tCO₂e/ha</span>
+        <div class="result-item" style="border-top: 2px solid #4CAF50; padding-top: 10px;">
+            <span class="result-label"><strong>CO₂ Equivalente:</strong></span>
+            <span class="result-value"><strong>${formatValue(data.co2e_t_ha)} tCO₂e/ha</strong>${formatUncertainty(uncertainty.co2e_t_ha)}</span>
         </div>
+        ${uncertainty.delta_soc_tC_ha ? `
+        <div style="margin-top: 15px; padding: 10px; background: #f5f5f5; border-radius: 5px; font-size: 0.9em; color: #666;">
+            <strong>📈 Análise de Incerteza (Monte Carlo):</strong><br>
+            Intervalos de confiança calculados usando 10.000 simulações Monte Carlo, 
+            considerando incertezas nas fontes de dados (Sentinel-2, SoilGrids, TerraClimate) 
+            e nos modelos utilizados.
+        </div>
+        ` : ''}
     `;
 }
 
@@ -230,6 +253,99 @@ document.getElementById('carbonForm').addEventListener('submit', calculateCarbon
 
 document.getElementById('startDate').addEventListener('change', updateCalculateButton);
 document.getElementById('endDate').addEventListener('change', updateCalculateButton);
+
+async function getLocationName(lat, lon) {
+    try {
+        const response = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=10&addressdetails=1`,
+            {
+                headers: {
+                    'User-Agent': 'CarbonBalanceCalculator/1.0'
+                }
+            }
+        );
+        const data = await response.json();
+        
+        if (data.address) {
+            const parts = [];
+            if (data.address.city) parts.push(data.address.city);
+            else if (data.address.town) parts.push(data.address.town);
+            else if (data.address.village) parts.push(data.address.village);
+            else if (data.address.municipality) parts.push(data.address.municipality);
+            
+            if (data.address.state) parts.push(data.address.state);
+            else if (data.address.region) parts.push(data.address.region);
+            
+            if (data.address.country) parts.push(data.address.country);
+            
+            return parts.length > 0 ? parts.join(', ') : (data.display_name || 'Localização não identificada');
+        }
+        return data.display_name || 'Localização não identificada';
+    } catch (error) {
+        console.error('Erro ao buscar localização:', error);
+        return 'Erro ao identificar localização';
+    }
+}
+
+async function useCoordinates() {
+    const lat = parseFloat(document.getElementById('latitude').value);
+    const lon = parseFloat(document.getElementById('longitude').value);
+    
+    if (isNaN(lat) || isNaN(lon)) {
+        alert('Por favor, informe latitude e longitude válidas');
+        return;
+    }
+    
+    if (lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+        alert('Coordenadas inválidas. Latitude: -90 a 90, Longitude: -180 a 180');
+        return;
+    }
+    
+    const buffer = 0.001;
+    coordinates = [
+        [lat + buffer, lon - buffer],
+        [lat + buffer, lon + buffer],
+        [lat - buffer, lon + buffer],
+        [lat - buffer, lon - buffer]
+    ];
+    
+    if (polygonLayer) {
+        map.removeLayer(polygonLayer);
+    }
+    markers.forEach(m => map.removeLayer(m));
+    markers = [];
+    
+    map.setView([lat, lon], 15);
+    
+    updatePolygon();
+    
+    const locationInfo = document.getElementById('locationInfo');
+    const locationName = document.getElementById('locationName');
+    locationInfo.style.display = 'block';
+    locationName.textContent = 'Carregando...';
+    
+    const name = await getLocationName(lat, lon);
+    locationName.textContent = name;
+    
+    updateAreaDisplay();
+    updateCalculateButton();
+}
+
+document.getElementById('useCoordinatesBtn').addEventListener('click', useCoordinates);
+
+document.getElementById('latitude').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        useCoordinates();
+    }
+});
+
+document.getElementById('longitude').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        useCoordinates();
+    }
+});
 
 initMap();
 

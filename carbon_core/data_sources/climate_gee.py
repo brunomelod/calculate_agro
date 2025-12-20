@@ -65,7 +65,22 @@ def get_climate_data(
         start = datetime.strptime(start_date, "%Y-%m-%d")
         end = datetime.strptime(end_date, "%Y-%m-%d")
         
-        filtered = terraclimate.filterDate(start_date, end_date)
+        start_year = start.year
+        end_year = end.year
+        
+        year_start = f"{start_year}-01-01"
+        year_end = f"{end_year}-12-31"
+        
+        print(f"🔍 Buscando dados climáticos para ({latitude}, {longitude}) no período {year_start} a {year_end}")
+        
+        filtered = terraclimate.filterDate(year_start, year_end)
+        
+        count = filtered.size().getInfo()
+        if count == 0:
+            print(f"⚠️  Nenhum dado encontrado no TerraClimate para o período")
+            return (22.0, 1200.0)
+        
+        print(f"✅ Encontrados {count} meses de dados")
         
         temp_max = filtered.select('tmmx').mean()
         temp_min = filtered.select('tmmn').mean()
@@ -92,6 +107,8 @@ def get_climate_data(
             maxPixels=1e9
         ).getInfo()
         
+        print(f"📊 Resultados brutos - Temp max: {temp_max_result}, Temp min: {temp_min_result}, Precip: {precip_result}")
+        
         temp_max_val = temp_max_result.get('tmmx')
         temp_min_val = temp_min_result.get('tmmn')
         precip_val = precip_result.get('pr')
@@ -99,17 +116,23 @@ def get_climate_data(
         if temp_max_val is not None and temp_min_val is not None:
             temp_mean = (temp_max_val + temp_min_val) / 2.0
             temperature = round(temp_mean / 10.0, 1)
+            print(f"✅ Temperatura calculada: {temperature}°C (max: {temp_max_val/10:.1f}°C, min: {temp_min_val/10:.1f}°C)")
         else:
+            print(f"⚠️  Valores de temperatura None - max: {temp_max_val}, min: {temp_min_val}")
             temperature = 22.0
         
         if precip_val is not None:
             precipitation = round(precip_val, 0)
+            print(f"✅ Precipitação calculada: {precipitation} mm")
         else:
+            print(f"⚠️  Valor de precipitação None: {precip_val}")
             precipitation = 1200.0
         
         return (temperature, precipitation)
         
     except Exception as e:
-        print(f"⚠️  Erro ao buscar dados climáticos do GEE: {e}")
+        print(f"❌ Erro ao buscar dados climáticos do GEE: {e}")
+        import traceback
+        traceback.print_exc()
         return (22.0, 1200.0)
 

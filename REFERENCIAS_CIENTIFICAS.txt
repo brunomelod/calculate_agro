@@ -1,0 +1,375 @@
+================================================================================
+REFERÊNCIAS CIENTÍFICAS E FONTES DE DADOS
+Sistema de Cálculo de Balanço de Carbono no Solo
+================================================================================
+
+Data: 2025
+Versão: 1.0
+
+================================================================================
+1. FONTES DE DADOS
+================================================================================
+
+1.1. NDVI - Sentinel-2
+--------------------------------------------------------------------------------
+Fonte: Copernicus Data Space Ecosystem (CDSE)
+Satélite: Sentinel-2 (ESA - European Space Agency)
+Resolução Espacial: 10 metros
+Resolução Temporal: 5 dias (revisita)
+Período de Dados: 2015 - presente
+
+Referências:
+- European Space Agency (ESA). Sentinel-2 Mission. 
+  Disponível em: https://sentinel.esa.int/web/sentinel/missions/sentinel-2
+- Copernicus Data Space Ecosystem. 
+  Disponível em: https://dataspace.copernicus.eu/
+
+Cálculo NDVI:
+NDVI = (NIR - Red) / (NIR + Red)
+- Banda NIR (Near Infrared): B08 (842 nm)
+- Banda Red: B04 (665 nm)
+
+Valores NDVI:
+- -1 a 0: Água, solo nu
+- 0 a 0.3: Vegetação esparsa
+- 0.3 a 0.6: Vegetação moderada
+- 0.6 a 1.0: Vegetação densa
+
+Incerteza estimada: ±10% (baseado em validações com dados de campo)
+
+
+1.2. Fração de Argila - SoilGrids
+--------------------------------------------------------------------------------
+Fonte: ISRIC - World Soil Information
+Dataset: SoilGrids 250m
+Resolução Espacial: 250 metros
+Profundidade: 0-5cm (padrão), 5-15cm, 15-30cm, 30-60cm, 60-100cm, 100-200cm
+
+Referências:
+- Hengl, T., et al. (2017). SoilGrids250m: Global gridded soil information 
+  based on machine learning. PLoS ONE, 12(2), e0169748.
+- ISRIC - World Soil Information. SoilGrids. 
+  Disponível em: https://www.isric.org/explore/soilgrids
+
+Acesso via: Google Earth Engine
+Dataset ID: projects/soilgrids-isric/clay_mean
+
+Incerteza estimada: ±15% (resolução 250m + variabilidade espacial)
+
+
+1.3. Temperatura e Precipitação - TerraClimate
+--------------------------------------------------------------------------------
+Fonte: University of Idaho (EPSCOR)
+Dataset: TerraClimate
+Resolução Espacial: ~4 km (0.04 graus)
+Resolução Temporal: Mensal
+Período de Dados: 1958 - presente
+
+Referências:
+- Abatzoglou, J. T., et al. (2018). TerraClimate, a high-resolution global 
+  dataset of monthly climate and climatic water balance from 1958-2015. 
+  Scientific Data, 5, 170191.
+- University of Idaho. TerraClimate Dataset. 
+  Disponível em: https://www.climatologylab.org/terraclimate.html
+
+Acesso via: Google Earth Engine
+Dataset ID: IDAHO_EPSCOR/TERRACLIMATE
+
+Variáveis utilizadas:
+- tmmx: Temperatura máxima mensal (°C × 10)
+- tmmn: Temperatura mínima mensal (°C × 10)
+- pr: Precipitação mensal (mm)
+
+Cálculo temperatura média:
+Temperatura = (tmmx + tmmn) / 2 / 10
+
+Cálculo precipitação anual:
+Precipitação = Soma de todos os meses no período
+
+Incerteza estimada:
+- Temperatura: ±5%
+- Precipitação: ±10%
+
+
+================================================================================
+2. MODELOS CIENTÍFICOS
+================================================================================
+
+2.1. Conversão NDVI → Biomassa Aérea
+--------------------------------------------------------------------------------
+Modelo: Linear simplificado
+Fórmula: Biomassa (t/ha) = NDVI × 10.0
+
+Referências:
+- Modelo conservador baseado em estudos empíricos de relação NDVI-biomassa
+- Valores típicos agrícolas: 3-12 t/ha
+- Adaptado de múltiplos estudos de sensoriamento remoto agrícola
+
+Limitações:
+- Modelo genérico, não específico por cultura
+- Não considera estágio fenológico
+- Não considera tipo de vegetação
+
+Incerteza estimada: ±25% (devido à simplificação do modelo)
+
+Melhorias futuras:
+- Modelos específicos por cultura
+- Uso de índices adicionais (EVI, SAVI)
+- Calibração com dados de campo
+
+
+2.2. Fração de Carbono da Biomassa (FC)
+--------------------------------------------------------------------------------
+Valor: FC = 0.45 (45% de carbono na biomassa seca)
+
+Referências:
+- IPCC (2006). Guidelines for National Greenhouse Gas Inventories, Volume 4: 
+  Agriculture, Forestry and Other Land Use. Chapter 2: Generic Methodologies.
+- Penman, J., et al. (2003). Good Practice Guidance for Land Use, Land-Use 
+  Change and Forestry. IPCC.
+
+Justificativa:
+- Valor padrão para biomassa vegetal seca
+- Amplamente utilizado em inventários de carbono
+- Baseado em análises químicas de múltiplas espécies vegetais
+
+Incerteza estimada: ±2% (constante bem estabelecida)
+
+
+2.3. Estabilização de Carbono no Solo (RothC/IPCC)
+--------------------------------------------------------------------------------
+Modelo: Baseado em RothC e diretrizes IPCC
+Fórmula: Fator de estabilização baseado em fração de argila
+
+Fatores de estabilização:
+- Argila ≥ 40%: 0.30 (30% do carbono é estabilizado)
+- Argila 20-40%: 0.25 (25% do carbono é estabilizado)
+- Argila < 20%: 0.15 (15% do carbono é estabilizado)
+
+Referências:
+- Coleman, K., & Jenkinson, D. S. (1996). RothC-26.3 - A Model for the Turnover 
+  of Carbon in Soil. In: Evaluation of Soil Organic Matter Models, 
+  NATO ASI Series I, Vol. 38, pp. 237-246.
+- IPCC (2006). Guidelines for National Greenhouse Gas Inventories, Volume 4: 
+  Agriculture, Forestry and Other Land Use. Chapter 2: Generic Methodologies.
+- Falloon, P., et al. (1998). Using the RothC model to simulate soil organic 
+  carbon dynamics on a regional scale. European Journal of Soil Science, 
+  49(4), 609-620.
+
+Justificativa:
+- Modelo RothC é amplamente validado e utilizado globalmente
+- Diretrizes IPCC para estimativas de carbono no solo
+- Relação argila-estabilização baseada em estudos de longo prazo
+
+Incerteza estimada: ±10% (modelo validado, mas com variabilidade regional)
+
+
+2.4. Decomposição de Carbono no Solo
+--------------------------------------------------------------------------------
+Modelo: Simplificado baseado em Q10 e umidade
+Fórmula: 
+Perdas = Carbono_estabilizado × taxa_base × fator_temp × fator_umidade
+
+Parâmetros:
+- Taxa base anual: 0.08 (8% ao ano)
+- Fator temperatura: 1 + (T - 20) × 0.02
+- Fator umidade: 1 + (P - 1000) × 0.0003
+
+Referências:
+- Q10 (fator de temperatura):
+  * Kirschbaum, M. U. F. (1995). The temperature dependence of soil organic 
+    matter decomposition, and the effect of global warming on soil organic C 
+    storage. Soil Biology and Biochemistry, 27(6), 753-760.
+  * Davidson, E. A., & Janssens, I. A. (2006). Temperature sensitivity of soil 
+    carbon decomposition and feedbacks to climate change. Nature, 440(7081), 
+    165-173.
+
+- Taxa de decomposição:
+  * Jenkinson, D. S., et al. (1991). Model estimates of CO2 emissions from 
+    soil in response to global warming. Nature, 351(6324), 304-306.
+  * Parton, W. J., et al. (1987). Analysis of factors controlling soil organic 
+    matter levels in Great Plains grasslands. Soil Science Society of America 
+    Journal, 51(5), 1173-1179.
+
+Limitações:
+- Modelo simplificado (versão completa do RothC seria mais precisa)
+- Não considera tipo de vegetação
+- Não considera manejo do solo
+
+Incerteza estimada: ±20% (devido à simplificação)
+
+
+2.5. Conversão Carbono → CO2 Equivalente
+--------------------------------------------------------------------------------
+Valor: CO2_EQ = 3.67
+
+Fórmula: CO2e = Carbono × 3.67
+
+Referências:
+- Massa molecular CO2: 44 g/mol
+- Massa atômica Carbono: 12 g/mol
+- Razão: 44/12 = 3.67
+
+Referências:
+- IPCC (2006). Guidelines for National Greenhouse Gas Inventories, Volume 4: 
+  Agriculture, Forestry and Other Land Use.
+- Padrão internacional para conversão de carbono em CO2 equivalente
+
+Incerteza estimada: ±0.1% (constante física exata)
+
+
+================================================================================
+3. MÉTODOS DE PROPAGAÇÃO DE INCERTEZAS
+================================================================================
+
+3.1. Método Monte Carlo
+--------------------------------------------------------------------------------
+Método: Simulação Monte Carlo com 10.000 iterações
+
+Processo:
+1. Geração de valores aleatórios para cada variável de entrada
+2. Distribuição normal baseada em incertezas definidas
+3. Cálculo do resultado para cada iteração
+4. Análise estatística dos resultados
+5. Intervalos de confiança 95% (percentis 2.5% e 97.5%)
+
+Referências:
+- Morgan, M. G., & Henrion, M. (1990). Uncertainty: A Guide to Dealing with 
+  Uncertainty in Quantitative Risk and Policy Analysis. Cambridge University 
+  Press.
+- Saltelli, A., et al. (2008). Global Sensitivity Analysis: The Primer. 
+  John Wiley & Sons.
+- Helton, J. C., & Davis, F. J. (2003). Latin hypercube sampling and the 
+  propagation of uncertainty in analyses of complex systems. Reliability 
+  Engineering & System Safety, 81(1), 23-69.
+
+Incertezas consideradas:
+- NDVI: ±10%
+- Fração de argila: ±15%
+- Temperatura: ±5%
+- Precipitação: ±10%
+- Modelo biomassa: ±25%
+- Modelo estabilização: ±10%
+- Modelo decomposição: ±20%
+
+Resultados:
+- Valor médio
+- Desvio padrão
+- Intervalo de confiança 95% (limite inferior e superior)
+- Incerteza percentual total
+
+
+================================================================================
+4. FLUXO DE CÁLCULO
+================================================================================
+
+Etapa 1: Biomassa Aérea
+  Entrada: NDVI médio
+  Modelo: NDVI × 10.0
+  Saída: Biomassa (t/ha)
+
+Etapa 2: Entrada de Carbono
+  Entrada: Biomassa
+  Modelo: Biomassa × FC (0.45)
+  Saída: Entrada de carbono (tC/ha)
+
+Etapa 3: Estabilização no Solo
+  Entrada: Entrada de carbono + Fração de argila
+  Modelo: Entrada × Fator_estabilização(argila)
+  Saída: Carbono estabilizado (tC/ha)
+
+Etapa 4: Perdas por Decomposição
+  Entrada: Carbono estabilizado + Temperatura + Precipitação
+  Modelo: Decomposição (taxa_base × fatores)
+  Saída: Perdas de carbono (tC/ha)
+
+Etapa 5: Balanço Líquido
+  Entrada: Carbono estabilizado - Perdas
+  Modelo: Subtração simples
+  Saída: ΔSOC (tC/ha/ano)
+
+Etapa 6: CO2 Equivalente
+  Entrada: ΔSOC
+  Modelo: ΔSOC × 3.67
+  Saída: CO2 equivalente (tCO2e/ha/ano)
+
+
+================================================================================
+5. LIMITAÇÕES E CONSIDERAÇÕES
+================================================================================
+
+5.1. Limitações do Modelo
+--------------------------------------------------------------------------------
+- Modelo NDVI→Biomassa é simplificado e genérico
+- Não considera tipo específico de cultura
+- Não considera práticas de manejo
+- Modelo de decomposição é simplificado
+- Não considera histórico de uso do solo
+- Não considera adição de matéria orgânica externa
+
+5.2. Validação Recomendada
+--------------------------------------------------------------------------------
+- Comparação com dados de campo (estoque de carbono medido)
+- Validação com dados de sensoriamento remoto de alta resolução
+- Calibração regional com dados locais
+- Validação cruzada com outros modelos (RothC completo, Century)
+
+5.3. Melhorias Futuras
+--------------------------------------------------------------------------------
+- Modelos específicos por cultura
+- Integração com dados de manejo
+- Uso de múltiplos índices de vegetação
+- Modelo de decomposição mais robusto (RothC completo)
+- Consideração de histórico de uso do solo
+- Validação contínua com dados de campo
+
+
+================================================================================
+6. REFERÊNCIAS GERAIS
+================================================================================
+
+IPCC (2006). Guidelines for National Greenhouse Gas Inventories, Volume 4: 
+Agriculture, Forestry and Other Land Use. Intergovernmental Panel on Climate 
+Change.
+
+Coleman, K., & Jenkinson, D. S. (1996). RothC-26.3 - A Model for the Turnover 
+of Carbon in Soil. In: Evaluation of Soil Organic Matter Models, 
+NATO ASI Series I, Vol. 38, pp. 237-246.
+
+Hengl, T., et al. (2017). SoilGrids250m: Global gridded soil information 
+based on machine learning. PLoS ONE, 12(2), e0169748.
+
+Abatzoglou, J. T., et al. (2018). TerraClimate, a high-resolution global 
+dataset of monthly climate and climatic water balance from 1958-2015. 
+Scientific Data, 5, 170191.
+
+Kirschbaum, M. U. F. (1995). The temperature dependence of soil organic matter 
+decomposition, and the effect of global warming on soil organic C storage. 
+Soil Biology and Biochemistry, 27(6), 753-760.
+
+Davidson, E. A., & Janssens, I. A. (2006). Temperature sensitivity of soil 
+carbon decomposition and feedbacks to climate change. Nature, 440(7081), 
+165-173.
+
+Morgan, M. G., & Henrion, M. (1990). Uncertainty: A Guide to Dealing with 
+Uncertainty in Quantitative Risk and Policy Analysis. Cambridge University 
+Press.
+
+
+================================================================================
+7. CONTATO E ATUALIZAÇÕES
+================================================================================
+
+Este documento deve ser atualizado conforme:
+- Novas validações científicas
+- Melhorias nos modelos
+- Novas fontes de dados
+- Calibrações regionais
+
+Última atualização: 2025
+
+
+================================================================================
+FIM DO DOCUMENTO
+================================================================================
+
