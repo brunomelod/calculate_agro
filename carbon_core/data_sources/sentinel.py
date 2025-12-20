@@ -14,8 +14,8 @@ except ImportError:
 
 
 class SentinelHubClient:
-    TOKEN_URL = "https://services.sentinel-hub.com/auth/realms/main/protocol/openid-connect/token"
-    API_URL = "https://services.sentinel-hub.com/api/v1/process"
+    TOKEN_URL = "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token"
+    API_URL = "https://sh.dataspace.copernicus.eu/api/v1/process"
     
     def __init__(self, client_id: str, client_secret: str):
         self.client_id = client_id

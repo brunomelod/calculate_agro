@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carbon Balance - Seleção de Área</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌱 Carbon Balance Calculator</h1>
+            <p>Selecione uma área no mapa</p>
+        </header>
+
+        <div class="content">
+            <div class="map-container">
+                <div id="map"></div>
+                <div class="map-controls">
+                    <button id="clearBtn" class="btn btn-secondary">Limpar Área</button>
+                    <div class="area-info">
+                        <span id="areaDisplay">Área: 0.0000 ha</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-container">
+                <form id="carbonForm">
+                    <div class="form-group">
+                        <label>Data Inicial:</label>
+                        <input type="date" id="startDate" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Data Final:</label>
+                        <input type="date" id="endDate" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Fração de Argila (0-1):</label>
+                        <input type="number" id="clayFraction" step="0.01" min="0" max="1" value="0.35" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Temperatura Média (°C):</label>
+                        <input type="number" id="temperature" step="0.1" value="22" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Precipitação Anual (mm):</label>
+                        <input type="number" id="precipitation" step="10" value="1200" required>
+                    </div>
+
+                    <button type="submit" id="calculateBtn" class="btn btn-primary" disabled>
+                        Calcular Balanço de Carbono
+                    </button>
+                </form>
+
+                <div id="results" class="results hidden"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="/static/app.js"></script>
+</body>
+</html>
+
