@@ -79,6 +79,11 @@ function clearArea() {
         polygonLayer = null;
     }
     
+    if (window.myLocationMarker) {
+        map.removeLayer(window.myLocationMarker);
+        window.myLocationMarker = null;
+    }
+    
     document.getElementById('latitude').value = '';
     document.getElementById('longitude').value = '';
     document.getElementById('locationInfo').style.display = 'none';
@@ -346,6 +351,71 @@ document.getElementById('longitude').addEventListener('keypress', function(e) {
         useCoordinates();
     }
 });
+
+function getMyLocation() {
+    if (!navigator.geolocation) {
+        alert('Geolocalização não é suportada pelo seu navegador');
+        return;
+    }
+    
+    const btn = document.getElementById('myLocationBtn');
+    btn.disabled = true;
+    btn.textContent = '📍 Buscando...';
+    
+    navigator.geolocation.getCurrentPosition(
+        function(position) {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+            
+            map.setView([lat, lon], 15);
+            
+            if (window.myLocationMarker) {
+                map.removeLayer(window.myLocationMarker);
+            }
+            
+            window.myLocationMarker = L.marker([lat, lon], {
+                icon: L.divIcon({
+                    className: 'my-location-marker',
+                    html: `<div style="background: #2196F3; width: 24px; height: 24px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.4);"></div>`,
+                    iconSize: [24, 24]
+                })
+            }).addTo(map);
+            
+            getLocationName(lat, lon).then(name => {
+                window.myLocationMarker.bindPopup(`📍 Sua localização<br>${name}`).openPopup();
+            });
+            
+            btn.disabled = false;
+            btn.textContent = '📍 Minha Localização';
+        },
+        function(error) {
+            let message = 'Erro ao obter localização: ';
+            switch(error.code) {
+                case error.PERMISSION_DENIED:
+                    message += 'Permissão negada pelo usuário';
+                    break;
+                case error.POSITION_UNAVAILABLE:
+                    message += 'Localização indisponível';
+                    break;
+                case error.TIMEOUT:
+                    message += 'Tempo de busca excedido';
+                    break;
+                default:
+                    message += 'Erro desconhecido';
+            }
+            alert(message);
+            btn.disabled = false;
+            btn.textContent = '📍 Minha Localização';
+        },
+        {
+            enableHighAccuracy: true,
+            timeout: 10000,
+            maximumAge: 0
+        }
+    );
+}
+
+document.getElementById('myLocationBtn').addEventListener('click', getMyLocation);
 
 initMap();
 

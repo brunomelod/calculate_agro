@@ -84,3 +84,5 @@ result = calculate_annual_carbon_balance_from_location(
 - `POST /api/calculate` - Calcula balanço de carbono
 - `GET /api/health` - Health check
 
+
+
