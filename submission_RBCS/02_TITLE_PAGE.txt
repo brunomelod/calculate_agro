@@ -1,0 +1,240 @@
+================================================================================
+TITLE PAGE (PÁGINA DE TÍTULO)
+Revista Brasileira de Ciência do Solo (RBCS)
+================================================================================
+
+================================================================================
+TÍTULO EM PORTUGUÊS
+================================================================================
+
+Quantificação de Incertezas na Estimativa de Balanço de Carbono no Solo em 
+Diferentes Biomas Brasileiros: Integração de Sensoriamento Remoto Sentinel-2, 
+SoilGrids e TerraClimate
+
+================================================================================
+TÍTULO EM INGLÊS (RUNNING TITLE)
+================================================================================
+
+Uncertainty Quantification in Soil Carbon Balance Estimation Across Different 
+Brazilian Biomes: Integration of Sentinel-2 Remote Sensing, SoilGrids and 
+TerraClimate Data
+
+================================================================================
+AUTORES
+================================================================================
+
+[INSTRUÇÕES: Incluir nome completo SEM abreviações e SEM titulação]
+[Marcar o autor correspondente com asterisco (*)]
+
+[Autor 1 - Nome Completo]*
+[Autor 2 - Nome Completo]
+[Autor 3 - Nome Completo]
+[Adicionar mais autores conforme necessário]
+
+================================================================================
+AFILIAÇÕES
+================================================================================
+
+[INSTRUÇÕES: Vincular cada autor à sua afiliação usando números sobrescritos]
+[Formato: Instituição, Instituto/Faculdade, Departamento, Programa, Cidade, 
+Estado, País - SEM abreviações]
+
+(1) [Autor 1 - Nome Completo](1)*
+    Universidade [Nome Completo], Instituto de [Nome], Departamento de [Nome], 
+    Programa de Pós-Graduação em [Nome], [Cidade], [Estado], Brasil
+
+(2) [Autor 2 - Nome Completo](2)
+    [Instituição Completa], [Instituto], [Departamento], [Programa], 
+    [Cidade], [Estado], [País]
+
+(3) [Autor 3 - Nome Completo](3)
+    [Instituição Completa], [Instituto], [Departamento], [Programa], 
+    [Cidade], [Estado], [País]
+
+[Adicionar mais afiliações conforme necessário]
+
+================================================================================
+AUTOR CORRESPONDENTE
+================================================================================
+
+* Autor Correspondente
+
+Nome: [Nome Completo do Autor Correspondente]
+E-mail: [email@instituicao.br]
+Telefone: +55 (XX) XXXXX-XXXX
+ORCID: https://orcid.org/XXXX-XXXX-XXXX-XXXX
+
+Endereço postal:
+[Instituição]
+[Departamento]
+[Endereço completo]
+[CEP] - [Cidade] - [Estado] - Brasil
+
+================================================================================
+ORCID DOS AUTORES
+================================================================================
+
+[OBRIGATÓRIO para todos os autores]
+
+[Autor 1]: https://orcid.org/XXXX-XXXX-XXXX-XXXX
+[Autor 2]: https://orcid.org/XXXX-XXXX-XXXX-XXXX
+[Autor 3]: https://orcid.org/XXXX-XXXX-XXXX-XXXX
+
+[Adicionar mais conforme necessário]
+
+================================================================================
+CONTRIBUIÇÃO DOS AUTORES (CRediT TAXONOMY)
+================================================================================
+
+[OBRIGATÓRIO: Declarar a contribuição de cada autor segundo CRediT]
+[Categorias CRediT: https://credit.niso.org/]
+
+Conceptualization (Conceituação):
+[Nome do(s) autor(es)]
+
+Data curation (Curadoria de dados):
+[Nome do(s) autor(es)]
+
+Formal analysis (Análise formal):
+[Nome do(s) autor(es)]
+
+Funding acquisition (Obtenção de financiamento):
+[Nome do(s) autor(es)]
+
+Investigation (Investigação):
+[Nome do(s) autor(es)]
+
+Methodology (Metodologia):
+[Nome do(s) autor(es)]
+
+Project administration (Administração do projeto):
+[Nome do(s) autor(es)]
+
+Resources (Recursos):
+[Nome do(s) autor(es)]
+
+Software (Software):
+[Nome do(s) autor(es)]
+
+Supervision (Supervisão):
+[Nome do(s) autor(es)]
+
+Validation (Validação):
+[Nome do(s) autor(es)]
+
+Visualization (Visualização):
+[Nome do(s) autor(es)]
+
+Writing – original draft (Redação - rascunho original):
+[Nome do(s) autor(es)]
+
+Writing – review & editing (Redação - revisão e edição):
+[Nome do(s) autor(es)]
+
+================================================================================
+EXEMPLO DE PREENCHIMENTO CRediT:
+================================================================================
+
+Conceptualization: João Silva, Maria Santos
+Data curation: João Silva
+Formal analysis: João Silva, Pedro Oliveira
+Funding acquisition: Maria Santos
+Investigation: João Silva, Pedro Oliveira
+Methodology: João Silva, Maria Santos
+Project administration: Maria Santos
+Resources: Maria Santos
+Software: João Silva
+Supervision: Maria Santos
+Validation: João Silva, Pedro Oliveira, Maria Santos
+Visualization: João Silva
+Writing – original draft: João Silva
+Writing – review & editing: João Silva, Pedro Oliveira, Maria Santos
+
+================================================================================
+FINANCIAMENTO (FUNDING)
+================================================================================
+
+[Escolher uma das opções:]
+
+OPÇÃO 1 - Com financiamento:
+Esta pesquisa foi financiada por [Nome completo da agência/instituição], 
+processo/grant número [NÚMERO]. [Adicionar outras agências se aplicável]
+
+Exemplo:
+Esta pesquisa foi financiada pela Fundação de Amparo à Pesquisa do Estado de 
+São Paulo (FAPESP), processo número 2023/12345-6, e pelo Conselho Nacional de 
+Desenvolvimento Científico e Tecnológico (CNPq), processo número 123456/2023-0.
+
+OPÇÃO 2 - Sem financiamento específico:
+Esta pesquisa não recebeu bolsa específica de qualquer agência de financiamento 
+nos setores público, comercial ou sem fins lucrativos.
+
+================================================================================
+AGRADECIMENTOS (ACKNOWLEDGMENTS)
+================================================================================
+
+[Incluir agradecimentos a pessoas, grupos ou instituições que contribuíram mas 
+não justificam autoria]
+
+Exemplo:
+Agradecemos à [Instituição/Pessoa] pelo apoio [especificar tipo de apoio]. 
+Agradecemos também aos técnicos [nomes] pela assistência nas [atividades].
+
+Agradecemos à European Space Agency (ESA) pela disponibilização dos dados 
+Sentinel-2 através do Copernicus Data Space Ecosystem, ao ISRIC - World Soil 
+Information pelos dados do SoilGrids, e à University of Idaho pelos dados do 
+TerraClimate. Agradecemos também ao Google Earth Engine pela infraestrutura de 
+acesso aos dados.
+
+[OPCIONAL: Agradecimentos a revisores de idioma, assistência técnica, etc.]
+
+================================================================================
+HISTÓRICO DO MANUSCRITO
+================================================================================
+
+Submetido em: [DATA]
+Aprovado em: [DATA - preencher após aprovação]
+
+================================================================================
+COMO CITAR ESTE ARTIGO (após publicação)
+================================================================================
+
+[Será preenchido pela revista após publicação]
+
+[Autor 1 Sobrenome] [Iniciais], [Autor 2 Sobrenome] [Iniciais], [Autor 3 
+Sobrenome] [Iniciais]. [Título do artigo]. Rev Bras Cienc Solo. [Ano];[Volume]:
+[Páginas]. https://doi.org/[DOI]
+
+================================================================================
+CHECKLIST TITLE PAGE
+================================================================================
+
+[ ] Título em português (máximo 20 palavras recomendado)
+[ ] Título em inglês
+[ ] Nomes completos dos autores (sem abreviações, sem títulos)
+[ ] Autor correspondente marcado com asterisco (*)
+[ ] Afiliações completas sem abreviações
+[ ] Afiliações vinculadas aos autores por números sobrescritos
+[ ] E-mail do autor correspondente
+[ ] Telefone do autor correspondente
+[ ] ORCID de TODOS os autores
+[ ] Contribuição dos autores segundo CRediT Taxonomy
+[ ] Financiamento declarado
+[ ] Agradecimentos incluídos
+
+================================================================================
+NOTAS IMPORTANTES
+================================================================================
+
+1. NÃO incluir titulação acadêmica (Dr., Prof., MSc, etc.) nos nomes dos autores
+2. NÃO abreviar nomes de instituições, departamentos, cidades ou estados
+3. TODOS os autores devem ter ORCID registrado
+4. A troca do autor correspondente NÃO é permitida após submissão
+5. Alteração na ordem ou inclusão de autores só é possível na revisão, com 
+   justificativa
+6. A contribuição de cada autor (CRediT) é OBRIGATÓRIA
+
+================================================================================
+FIM DA TITLE PAGE
+================================================================================
+

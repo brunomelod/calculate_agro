@@ -1,10 +1,11 @@
 import ee
 from pathlib import Path
 from typing import Optional
+import json
 import sys
 
 project_root = Path(__file__).parent.parent.parent
-service_account_file = project_root / "projeto-agro-481817-7e9c2f00946b.json"
+service_account_file = project_root / "projeto-agro-481817-146d6c7a93ae.json"
 
 _ee_initialized = False
 
@@ -18,16 +19,26 @@ def _initialize_ee():
     
     try:
         if service_account_file.exists():
+            with open(service_account_file, 'r') as f:
+                key_data = json.load(f)
+            
+            service_account_email = key_data.get('client_email')
+            
+            if not service_account_email:
+                raise Exception("Email da Service Account não encontrado no arquivo JSON")
+            
             credentials = ee.ServiceAccountCredentials(
-                None,
+                service_account_email,
                 str(service_account_file)
             )
             ee.Initialize(credentials)
             _ee_initialized = True
+            print(f"✅ Google Earth Engine inicializado com Service Account: {service_account_email}")
         else:
             try:
                 ee.Initialize()
                 _ee_initialized = True
+                print("✅ Google Earth Engine inicializado com credenciais padrão")
             except Exception as e:
                 raise Exception(
                     f"Arquivo de Service Account não encontrado: {service_account_file}\n"

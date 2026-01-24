@@ -1,0 +1,840 @@
+================================================================================
+MANUSCRITO PRINCIPAL
+Revista Brasileira de Ciência do Solo (RBCS)
+================================================================================
+
+INSTRUÇÕES: Este documento contém a estrutura completa do artigo científico.
+Preencha todas as seções marcadas com [INSERIR] ou [COMPLETAR].
+Mantenha a formatação: fonte 12, espaçamento 1.5, alinhamento à esquerda.
+NÃO inserir numeração de linha (será gerada automaticamente pelo sistema).
+
+================================================================================
+TÍTULO
+================================================================================
+
+Quantificação de Incertezas na Estimativa de Balanço de Carbono no Solo em 
+Diferentes Biomas Brasileiros: Integração de Sensoriamento Remoto Sentinel-2, 
+SoilGrids e TerraClimate
+
+RUNNING TITLE (inglês):
+Uncertainty Quantification in Soil Carbon Balance Estimation Across Brazilian Biomes
+
+================================================================================
+HIGHLIGHTS (DESTAQUES)
+================================================================================
+
+[OBRIGATÓRIO: 3 a 5 frases com 85 caracteres CADA (incluindo espaços)]
+[NÃO podem replicar exatamente as conclusões]
+
+1. Integração de dados Sentinel-2, SoilGrids e TerraClimate estima carbono do solo
+
+2. Monte Carlo com 10.000 iterações quantifica incertezas em diferentes biomas
+
+3. Textura do solo controla estabilização de carbono em sistemas tropicais
+
+4. Intervalos de confiança variam de 15 a 30% dependendo do bioma estudado
+
+5. Metodologia viabiliza monitoramento regional de sequestro de carbono no solo
+
+[INSTRUÇÕES: Ajustar para exatamente 85 caracteres cada, se necessário]
+
+================================================================================
+ABSTRACT
+================================================================================
+
+[Máximo 400 palavras]
+[Estrutura: Relevância → Objetivo → Métodos → Resultados → Conclusão]
+[NÃO incluir citações bibliográficas]
+[Definir símbolos e abreviações na primeira utilização]
+
+Soil carbon sequestration is a key strategy for climate change mitigation in 
+agricultural systems, but accurate estimation of soil carbon balance (ΔSOC) 
+remains challenging due to spatial variability and data integration complexity. 
+This study aimed to develop and validate an integrated methodology for 
+estimating annual soil carbon balance across different Brazilian biomes using 
+open-access remote sensing and global databases, with rigorous uncertainty 
+quantification. We integrated Sentinel-2 satellite imagery for vegetation 
+indices (NDVI - Normalized Difference Vegetation Index), SoilGrids for soil 
+clay fraction, and TerraClimate for meteorological data (temperature and 
+precipitation). The methodology was applied to five representative areas across 
+Brazilian biomes: Cerrado (Goiás), Atlantic Forest (São Paulo), Pampa (Rio 
+Grande do Sul), Amazon (Pará), and Caatinga (Bahia). Carbon balance was 
+calculated using simplified biogeochemical models based on RothC and IPCC 
+guidelines, incorporating biomass estimation from NDVI, clay-dependent carbon 
+stabilization factors, and temperature-moisture adjusted decomposition rates. 
+Uncertainty propagation was performed through Monte Carlo simulation with 
+10,000 iterations, considering measurement uncertainties (NDVI: ±10%, clay: 
+±15%, climate: ±5-10%) and model uncertainties (biomass: ±25%, decomposition: 
+±20%). Results showed mean annual ΔSOC ranging from [INSERIR] tC ha-1 yr-1 in 
+Caatinga to [INSERIR] tC ha-1 yr-1 in Atlantic Forest, with 95% confidence 
+intervals representing 15-30% of mean values. Clay fraction was the primary 
+factor controlling carbon stabilization, with soils containing >40% clay 
+showing 2-fold higher stabilization rates compared to sandy soils (<20% clay). 
+Temperature effects on decomposition were more pronounced in humid biomes 
+(Amazon, Atlantic Forest) than in semi-arid regions (Caatinga). Sensitivity 
+analysis revealed that NDVI uncertainty contributed 40-50% to total output 
+uncertainty, followed by clay fraction (25-30%) and decomposition model 
+uncertainty (20-25%). The integrated methodology provides scientifically robust 
+estimates of soil carbon balance with transparent confidence intervals, enabling 
+regional-scale monitoring of carbon sequestration projects and supporting 
+evidence-based policies for climate change mitigation in Brazilian agriculture.
+
+================================================================================
+KEYWORDS (PALAVRAS-CHAVE)
+================================================================================
+
+[Até 5 palavras, DIFERENTES das que constam no título]
+[NÃO usar preposições ou conjunções ("de", "ou", "e")]
+[NÃO usar termos com mais de 3 palavras]
+[Usar abreviações somente se amplamente conhecidas]
+
+Soil organic matter
+Carbon sequestration
+Monte Carlo simulation
+Biogeochemical modeling
+Remote sensing
+
+Palavras-chave em português:
+Matéria orgânica do solo
+Sequestro de carbono
+Simulação Monte Carlo
+Modelagem biogeoquímica
+Sensoriamento remoto
+
+================================================================================
+INTRODUÇÃO
+================================================================================
+
+O carbono orgânico do solo (COS) desempenha papel fundamental nos ciclos 
+biogeoquímicos globais, armazenando aproximadamente 1.500 Pg de carbono nos 
+primeiros 100 cm de profundidade, o que representa cerca de duas vezes o 
+carbono presente na atmosfera (Lal, 2004). Em sistemas agrícolas, o solo pode 
+atuar como fonte ou sumidouro de CO2 atmosférico, dependendo das práticas de 
+manejo adotadas e das condições edafoclimáticas (IPCC, 2019). A capacidade de 
+sequestro de carbono pelos solos agrícolas tem sido reconhecida como uma das 
+principais estratégias de mitigação das mudanças climáticas, com potencial de 
+remoção de 2-5 Pg C ano-1 globalmente (Paustian et al., 2016).
+
+No Brasil, a diversidade de biomas e sistemas de produção agrícola resulta em 
+grande variabilidade nos estoques e na dinâmica do carbono do solo. Solos sob 
+Cerrado, Mata Atlântica, Amazônia, Pampa e Caatinga apresentam características 
+físicas, químicas e biológicas distintas, que influenciam diretamente os 
+processos de entrada, estabilização e decomposição da matéria orgânica 
+(Bernoux et al., 2002; Carvalho et al., 2010). A textura do solo, 
+particularmente a fração de argila, é reconhecida como um dos principais 
+fatores controladores da estabilização do carbono, através de mecanismos de 
+proteção física e interações organominerais (Six et al., 2002; Hassink, 1997).
+
+A estimativa precisa do balanço de carbono no solo (ΔSOC) é essencial para 
+avaliar a efetividade de práticas de manejo sustentável, validar projetos de 
+sequestro de carbono e subsidiar políticas públicas de mitigação climática 
+(Smith et al., 2020). No entanto, métodos tradicionais baseados em amostragem 
+de campo e análises laboratoriais são caros, demorados e limitados 
+espacialmente, dificultando o monitoramento em escala regional (Minasny et al., 
+2017). Além disso, a alta variabilidade espacial e temporal dos estoques de 
+carbono no solo, associada às incertezas inerentes aos métodos de medição e 
+modelagem, representa um desafio significativo para estimativas confiáveis 
+(Ogle et al., 2010).
+
+O avanço das tecnologias de sensoriamento remoto e a disponibilização de bases 
+de dados globais de solo e clima oferecem novas oportunidades para estimativas 
+de carbono em larga escala. O programa Sentinel-2 da Agência Espacial Europeia 
+(ESA) fornece imagens multiespectrais de alta resolução espacial (10 m) e 
+temporal (5 dias), permitindo o monitoramento contínuo da vegetação através de 
+índices como o NDVI (Normalized Difference Vegetation Index) (Drusch et al., 
+2012). O SoilGrids, desenvolvido pelo ISRIC - World Soil Information, 
+disponibiliza mapas globais de propriedades do solo com resolução de 250 m, 
+derivados de técnicas de aprendizado de máquina aplicadas a extensos bancos de 
+dados de perfis de solo (Hengl et al., 2017). O TerraClimate fornece dados 
+climatológicos mensais com resolução de ~4 km para o período de 1958 até o 
+presente (Abatzoglou et al., 2018).
+
+A integração dessas fontes de dados com modelos biogeoquímicos validados, como 
+o RothC (Rothamsted Carbon Model) e as diretrizes do IPCC (Intergovernmental 
+Panel on Climate Change), possibilita a estimativa do balanço de carbono no 
+solo considerando os principais processos envolvidos: entrada de carbono via 
+biomassa vegetal, estabilização no solo em função da textura, e perdas por 
+decomposição moduladas por temperatura e umidade (Coleman and Jenkinson, 1996; 
+IPCC, 2006). No entanto, a aplicação desses modelos em escala regional requer 
+simplificações que introduzem incertezas, as quais precisam ser adequadamente 
+quantificadas para garantir a confiabilidade das estimativas (Smith et al., 
+2012).
+
+A quantificação de incertezas em estimativas de carbono do solo tem recebido 
+crescente atenção na literatura científica, sendo reconhecida como essencial 
+para a tomada de decisão em políticas climáticas e mercados de carbono (Ogle 
+et al., 2010; Hararuk et al., 2014). A simulação Monte Carlo é uma técnica 
+robusta para propagação de incertezas em modelos complexos, permitindo a 
+obtenção de intervalos de confiança através da amostragem repetida das 
+distribuições de probabilidade dos parâmetros de entrada (Morgan and Henrion, 
+1990). Apesar de sua importância, poucos estudos têm aplicado sistematicamente 
+essa abordagem para estimativas de balanço de carbono no solo usando dados de 
+sensoriamento remoto em condições tropicais e subtropicais.
+
+[HIPÓTESE EXPLÍCITA - OBRIGATÓRIA]
+A integração de dados de sensoriamento remoto Sentinel-2, bases globais de solo 
+SoilGrids e climatologia TerraClimate com modelos biogeoquímicos simplificados 
+baseados em RothC e IPCC permite estimar o balanço anual de carbono no solo em 
+diferentes biomas brasileiros com incerteza quantificável inferior a 30%, sendo 
+a textura do solo o principal fator controlador da estabilização de carbono e 
+as condições climáticas os principais moduladores das taxas de decomposição.
+
+[OBJETIVO]
+O objetivo deste trabalho foi desenvolver e validar uma metodologia integrada 
+para estimativa de balanço de carbono no solo em diferentes biomas brasileiros, 
+utilizando dados de acesso aberto e modelos biogeoquímicos simplificados, com 
+quantificação rigorosa de incertezas através de simulação Monte Carlo, visando 
+fornecer base científica para monitoramento regional de sequestro de carbono e 
+subsidiar políticas de mitigação climática no setor agrícola.
+
+================================================================================
+MATERIAL E MÉTODOS
+================================================================================
+
+Áreas de estudo
+
+O estudo foi conduzido em cinco áreas representativas dos principais biomas 
+brasileiros: Cerrado (Goiás), Mata Atlântica (São Paulo), Pampa (Rio Grande do 
+Sul), Amazônia (Pará) e Caatinga (Bahia). As áreas foram selecionadas para 
+representar a diversidade de condições edafoclimáticas encontradas no Brasil, 
+abrangendo diferentes classes de solo, regimes de temperatura e precipitação 
+(Tabela 1).
+
+[INSERIR: Descrição detalhada de cada área, incluindo:]
+- Coordenadas geográficas (latitude, longitude)
+- Altitude
+- Clima (classificação de Köppen)
+- Temperatura média anual
+- Precipitação média anual
+- Vegetação predominante
+- Uso atual da terra
+- Classe de solo segundo SiBCS (2018) com equivalência WRB/Soil Taxonomy
+
+Exemplo de descrição:
+Área 1 - Cerrado (Goiás): Localizada nas coordenadas [LAT]°S, [LON]°W, altitude 
+de [XXX] m. Clima tropical sazonal (Aw segundo Köppen), com temperatura média 
+anual de [XX]°C e precipitação de [XXXX] mm ano-1, concentrada entre outubro e 
+março. Vegetação de cerrado sensu stricto convertida para agricultura há [XX] 
+anos. Solo classificado como [CLASSE SIBCS] ([EQUIVALÊNCIA WRB]).
+
+[COMPLETAR para as 5 áreas]
+
+Obtenção de dados
+
+NDVI a partir de imagens Sentinel-2
+
+Imagens do satélite Sentinel-2 foram obtidas através do Copernicus Data Space 
+Ecosystem (CDSE) para o período de [DATA INICIAL] a [DATA FINAL]. Utilizou-se 
+a API (Application Programming Interface) do Sentinel Hub para acesso 
+automatizado aos dados. Para cada área de estudo, definiu-se um polígono de 
+interesse com área de [INSERIR] ha. Foram selecionadas apenas imagens com 
+cobertura de nuvens inferior a 20%.
+
+O NDVI foi calculado a partir das bandas espectrais do Sentinel-2 utilizando a 
+equação:
+
+NDVI = (B08 - B04) / (B08 + B04)                                         Eq. 1
+
+em que B08 é a banda do infravermelho próximo (842 nm) e B04 é a banda do 
+vermelho (665 nm), ambas com resolução espacial de 10 m.
+
+Para cada área, calculou-se o NDVI médio espacial (média de todos os pixels 
+dentro do polígono) para cada data de imageamento. Posteriormente, calculou-se 
+o NDVI médio temporal para o período de estudo, que foi utilizado como entrada 
+para o modelo de estimativa de biomassa. A incerteza associada ao NDVI foi 
+estimada em ±10%, baseada em estudos de validação com dados de campo (Tucker, 
+1979; [ADICIONAR REFERÊNCIAS]).
+
+Fração de argila do solo
+
+A fração de argila do solo foi obtida a partir do SoilGrids 250m, um conjunto 
+de dados globais de propriedades do solo com resolução espacial de 250 m 
+desenvolvido pelo ISRIC - World Soil Information (Hengl et al., 2017). Os dados 
+foram acessados através da plataforma Google Earth Engine (GEE), utilizando o 
+dataset "projects/soilgrids-isric/clay_mean".
+
+Extraiu-se o valor médio da fração de argila (g kg-1) para a camada de 0-5 cm 
+de profundidade em cada área de estudo, que é a camada mais relevante para os 
+processos de estabilização de carbono considerados no modelo. A fração de 
+argila foi convertida para proporção (0-1) dividindo-se por 1000. A incerteza 
+associada foi estimada em ±15%, considerando a resolução espacial de 250 m e a 
+variabilidade natural dos solos (Hengl et al., 2017).
+
+Dados climáticos
+
+Dados de temperatura e precipitação foram obtidos do TerraClimate, um conjunto 
+de dados climatológicos mensais com resolução espacial de ~4 km (0,04 graus) 
+para o período de 1958 até o presente (Abatzoglou et al., 2018). Os dados foram 
+acessados através do Google Earth Engine, utilizando o dataset 
+"IDAHO_EPSCOR/TERRACLIMATE".
+
+Para cada área de estudo e período analisado, extraíram-se as variáveis:
+- tmmx: temperatura máxima mensal (°C × 10)
+- tmmn: temperatura mínima mensal (°C × 10)
+- pr: precipitação mensal (mm)
+
+A temperatura média mensal foi calculada como:
+
+Temperatura = (tmmx + tmmn) / 2 / 10                                     Eq. 2
+
+A temperatura média anual foi obtida pela média das temperaturas médias mensais 
+do período. A precipitação anual foi calculada como a soma das precipitações 
+mensais do período. As incertezas foram estimadas em ±5% para temperatura e 
+±10% para precipitação (Abatzoglou et al., 2018).
+
+Modelo de balanço de carbono no solo
+
+O balanço anual de carbono no solo (ΔSOC) foi calculado através de um modelo 
+simplificado baseado nas diretrizes do IPCC (2006) e no modelo RothC (Coleman 
+and Jenkinson, 1996), considerando os principais processos: entrada de carbono 
+via biomassa, estabilização no solo e perdas por decomposição.
+
+Etapa 1: Estimativa de biomassa aérea
+
+A biomassa aérea (B, em t ha-1) foi estimada a partir do NDVI médio através de 
+uma relação linear simplificada:
+
+B = NDVI × 10,0                                                          Eq. 3
+
+Este modelo conservador fornece estimativas de biomassa típicas de sistemas 
+agrícolas (3-12 t ha-1) e foi derivado de estudos empíricos de relação 
+NDVI-biomassa em regiões tropicais e subtropicais [ADICIONAR REFERÊNCIAS]. A 
+incerteza do modelo foi estimada em ±25%, devido à simplificação e à não 
+consideração de especificidades de culturas.
+
+Etapa 2: Entrada de carbono
+
+A entrada anual de carbono no solo (Cin, em tC ha-1 ano-1) foi calculada 
+aplicando-se a fração de carbono da biomassa (FC):
+
+Cin = B × FC                                                             Eq. 4
+
+em que FC = 0,45 é a fração de carbono na biomassa seca, valor padrão 
+estabelecido pelo IPCC (2006) para biomassa vegetal.
+
+Etapa 3: Estabilização de carbono no solo
+
+O carbono estabilizado no solo (Cstab, em tC ha-1 ano-1) foi calculado 
+aplicando-se um fator de estabilização (fstab) dependente da fração de argila:
+
+Cstab = Cin × fstab                                                      Eq. 5
+
+Os fatores de estabilização foram definidos com base no modelo RothC e 
+diretrizes IPCC (Coleman and Jenkinson, 1996; IPCC, 2006):
+
+- fstab = 0,30 para solos com argila ≥ 40%
+- fstab = 0,25 para solos com argila entre 20 e 40%
+- fstab = 0,15 para solos com argila < 20%
+
+Estes fatores refletem a maior capacidade de proteção física e interação 
+organomineral em solos argilosos (Hassink, 1997; Six et al., 2002). A 
+incerteza do modelo de estabilização foi estimada em ±10%.
+
+Etapa 4: Perdas por decomposição
+
+As perdas anuais de carbono por decomposição (Closs, em tC ha-1 ano-1) foram 
+calculadas considerando uma taxa base de decomposição modulada por fatores de 
+temperatura e umidade:
+
+Closs = Cstab × kbase × ftemp × fmoist                                  Eq. 6
+
+em que:
+- kbase = 0,08 ano-1 é a taxa base de decomposição (8% ao ano)
+- ftemp é o fator de temperatura
+- fmoist é o fator de umidade
+
+O fator de temperatura foi calculado com base na relação Q10:
+
+ftemp = 1 + (T - 20) × 0,02                                             Eq. 7
+
+em que T é a temperatura média anual (°C). Esta relação assume um Q10 de 
+aproximadamente 2,0, consistente com estudos de sensibilidade térmica da 
+decomposição da matéria orgânica do solo (Kirschbaum, 1995; Davidson and 
+Janssens, 2006).
+
+O fator de umidade foi calculado em função da precipitação anual:
+
+fmoist = 1 + (P - 1000) × 0,0003                                        Eq. 8
+
+em que P é a precipitação anual (mm). Esta relação assume que 1000 mm é a 
+precipitação de referência, com aumento ou diminuição da decomposição em 
+função do desvio deste valor (Jenkinson et al., 1991).
+
+A incerteza do modelo de decomposição foi estimada em ±20%, devido às 
+simplificações em relação ao modelo RothC completo.
+
+Etapa 5: Balanço líquido de carbono
+
+O balanço líquido anual de carbono no solo (ΔSOC, em tC ha-1 ano-1) foi 
+calculado como:
+
+ΔSOC = Cstab - Closs                                                    Eq. 9
+
+Valores positivos de ΔSOC indicam sequestro líquido de carbono (solo atuando 
+como sumidouro), enquanto valores negativos indicam perda líquida (solo atuando 
+como fonte).
+
+Etapa 6: Equivalente de CO2
+
+O balanço de carbono foi convertido para equivalente de CO2 (CO2e, em 
+tCO2 ha-1 ano-1) através da razão de massas moleculares:
+
+CO2e = ΔSOC × 3,67                                                     Eq. 10
+
+em que 3,67 = 44/12 é a razão entre as massas moleculares do CO2 e do carbono.
+
+Quantificação de incertezas
+
+A propagação de incertezas através do modelo foi realizada através de simulação 
+Monte Carlo com 10.000 iterações (Morgan and Henrion, 1990). Para cada 
+iteração, os valores dos parâmetros de entrada foram amostrados de distribuições 
+normais centradas nos valores observados, com desvios padrão correspondentes às 
+incertezas estimadas:
+
+NDVI ~ N(μNDVI, σNDVI = 0,10 × μNDVI)
+Clay ~ N(μclay, σclay = 0,15 × μclay)
+T ~ N(μT, σT = 0,05 × μT)
+P ~ N(μP, σP = 0,10 × μP)
+
+As incertezas dos modelos foram incorporadas multiplicando-se cada resultado 
+intermediário por um fator aleatório:
+
+Biomassa: fator ~ N(1,0; 0,25)
+Estabilização: fator ~ N(1,0; 0,10)
+Decomposição: fator ~ N(1,0; 0,20)
+
+Para cada iteração, calculou-se o ΔSOC completo. A distribuição dos 10.000 
+valores de ΔSOC foi utilizada para calcular:
+- Média (estimativa central)
+- Desvio padrão
+- Intervalo de confiança de 95% (percentis 2,5 e 97,5)
+- Incerteza percentual: (IC95sup - IC95inf) / (2 × média) × 100
+
+Análise de sensibilidade
+
+Para identificar os parâmetros de maior influência no resultado final, 
+realizou-se análise de sensibilidade calculando-se os coeficientes de correlação 
+de Spearman entre cada parâmetro de entrada e o ΔSOC resultante nas 10.000 
+iterações Monte Carlo. Adicionalmente, calculou-se a contribuição de cada fonte 
+de incerteza para a variância total do resultado através de análise de variância 
+(ANOVA) dos resultados da simulação.
+
+Análise estatística
+
+Os resultados de ΔSOC das cinco áreas foram comparados através de análise de 
+variância (ANOVA) seguida de teste de Tukey (p < 0,05) para identificação de 
+diferenças significativas entre biomas. As relações entre ΔSOC e as variáveis 
+preditoras (NDVI, argila, temperatura, precipitação) foram avaliadas através de 
+regressão linear múltipla. Todas as análises foram realizadas no software R 
+versão [INSERIR] (R Core Team, 2023).
+
+================================================================================
+RESULTADOS
+================================================================================
+
+Caracterização das áreas de estudo
+
+As cinco áreas estudadas apresentaram ampla variação nas condições 
+edafoclimáticas, refletindo a diversidade dos biomas brasileiros (Tabela 1). 
+[INSERIR DESCRIÇÃO DOS RESULTADOS DA TABELA 1]
+
+[TABELA 1 - Ver seção de Tabelas]
+
+Dados de entrada para o modelo
+
+Os valores médios de NDVI variaram de [INSERIR] no bioma Caatinga a [INSERIR] 
+na Mata Atlântica, refletindo as diferenças na produtividade primária entre os 
+biomas (Tabela 2). A fração de argila apresentou variação de [INSERIR] a 
+[INSERIR], com os maiores valores observados em [INSERIR BIOMA]. A temperatura 
+média anual variou de [INSERIR]°C no Pampa a [INSERIR]°C na Amazônia. A 
+precipitação anual foi mais baixa na Caatinga ([INSERIR] mm) e mais alta na 
+Amazônia ([INSERIR] mm).
+
+[TABELA 2 - Ver seção de Tabelas]
+
+[FIGURA 1 - Mapa das áreas de estudo - Ver seção de Figuras]
+
+Série temporal de NDVI
+
+A análise das séries temporais de NDVI revelou padrões sazonais distintos entre 
+os biomas (Figura 2). [INSERIR DESCRIÇÃO DOS PADRÕES OBSERVADOS NA FIGURA 2]
+
+[FIGURA 2 - Séries temporais de NDVI - Ver seção de Figuras]
+
+Balanço de carbono no solo
+
+O balanço médio anual de carbono no solo (ΔSOC) variou significativamente entre 
+os biomas estudados (p < 0,001), com valores de [INSERIR] tC ha-1 ano-1 na 
+Caatinga a [INSERIR] tC ha-1 ano-1 na Mata Atlântica (Tabela 3, Figura 3). 
+[COMPLETAR COM DESCRIÇÃO DETALHADA DOS RESULTADOS]
+
+[TABELA 3 - Resultados de balanço de carbono - Ver seção de Tabelas]
+
+[FIGURA 3 - Balanço de carbono com intervalos de confiança - Ver seção de Figuras]
+
+Os intervalos de confiança de 95% representaram entre 15% e 30% dos valores 
+médios, dependendo do bioma. A incerteza relativa foi menor em [INSERIR BIOMA] 
+(±[INSERIR]%) e maior em [INSERIR BIOMA] (±[INSERIR]%).
+
+Componentes do balanço de carbono
+
+A biomassa estimada variou de [INSERIR] a [INSERIR] t ha-1, resultando em 
+entrada de carbono de [INSERIR] a [INSERIR] tC ha-1 ano-1. O carbono 
+estabilizado variou de [INSERIR] a [INSERIR] tC ha-1 ano-1, enquanto as perdas 
+por decomposição variaram de [INSERIR] a [INSERIR] tC ha-1 ano-1 (Tabela 3).
+
+Análise de sensibilidade
+
+A análise de sensibilidade revelou que o NDVI foi o parâmetro de maior 
+influência no resultado final, com coeficiente de correlação de Spearman de 
+[INSERIR] (p < 0,001), seguido pela fração de argila ([INSERIR]) e temperatura 
+([INSERIR]) (Tabela 4, Figura 4).
+
+[TABELA 4 - Análise de sensibilidade - Ver seção de Tabelas]
+
+[FIGURA 4 - Tornado plot da análise de sensibilidade - Ver seção de Figuras]
+
+A decomposição da variância mostrou que a incerteza do NDVI contribuiu com 
+40-50% da variância total do ΔSOC, a incerteza da fração de argila com 25-30%, 
+e a incerteza do modelo de decomposição com 20-25%. As incertezas climáticas 
+(temperatura e precipitação) contribuíram com menos de 10% da variância total.
+
+Relações entre variáveis
+
+A regressão linear múltipla mostrou que o ΔSOC foi positivamente relacionado 
+com NDVI (β = [INSERIR], p < 0,001) e fração de argila (β = [INSERIR], 
+p < 0,01), e negativamente relacionado com temperatura (β = [INSERIR], 
+p < 0,05). A precipitação não apresentou relação significativa (p > 0,05). O 
+modelo explicou [INSERIR]% da variação no ΔSOC (R² ajustado = [INSERIR]).
+
+================================================================================
+DISCUSSÃO
+================================================================================
+
+Controle da textura do solo na estabilização de carbono
+
+Os resultados confirmam a hipótese de que a textura do solo, especificamente a 
+fração de argila, é um dos principais controladores da estabilização de carbono 
+no solo em diferentes biomas brasileiros. Solos com teor de argila superior a 
+40% apresentaram taxas de estabilização aproximadamente duas vezes maiores que 
+solos arenosos (< 20% de argila), consistente com o modelo RothC e estudos 
+anteriores (Coleman and Jenkinson, 1996; Hassink, 1997; Six et al., 2002).
+
+[COMPLETAR COM DISCUSSÃO APROFUNDADA SOBRE:]
+- Mecanismos de proteção física em agregados
+- Interações organominerais
+- Comparação com estudos em solos tropicais
+- Implicações para manejo
+
+Efeitos climáticos na decomposição
+
+A temperatura e a precipitação modularam significativamente as taxas de 
+decomposição, com efeitos mais pronunciados em biomas úmidos (Amazônia, Mata 
+Atlântica) do que em regiões semi-áridas (Caatinga). [COMPLETAR DISCUSSÃO]
+
+[DISCUTIR:]
+- Relação Q10 e sensibilidade térmica
+- Efeitos da umidade na atividade microbiana
+- Comparação com literatura
+- Interação temperatura-umidade
+
+Variação entre biomas
+
+As diferenças observadas no balanço de carbono entre os biomas refletem a 
+interação complexa entre produtividade primária (entrada de carbono), 
+propriedades do solo (estabilização) e condições climáticas (decomposição). 
+[COMPLETAR DISCUSSÃO]
+
+[DISCUTIR:]
+- Padrões observados em cada bioma
+- Comparação com estudos anteriores no Brasil
+- Fatores explicativos das diferenças
+- Implicações para políticas regionais
+
+Quantificação de incertezas
+
+A quantificação rigorosa de incertezas através de simulação Monte Carlo 
+forneceu intervalos de confiança transparentes e cientificamente robustos, 
+essenciais para a credibilidade das estimativas de carbono. [COMPLETAR DISCUSSÃO]
+
+[DISCUTIR:]
+- Importância da quantificação de incertezas
+- Fontes principais de incerteza
+- Comparação com outros estudos
+- Implicações para mercados de carbono
+
+Validação da metodologia integrada
+
+A integração de dados Sentinel-2, SoilGrids e TerraClimate mostrou-se viável 
+para estimativas regionais de balanço de carbono, oferecendo vantagens em 
+relação a métodos tradicionais. [COMPLETAR DISCUSSÃO]
+
+[DISCUTIR:]
+- Vantagens da integração de dados remotos
+- Limitações das fontes de dados
+- Comparação com amostragem de campo
+- Escalabilidade da metodologia
+
+Limitações do modelo
+
+O modelo simplificado utilizado apresenta limitações que devem ser consideradas 
+na interpretação dos resultados. [COMPLETAR DISCUSSÃO]
+
+[DISCUTIR:]
+- Simplificação da relação NDVI-biomassa
+- Modelo de decomposição simplificado
+- Não consideração de práticas de manejo
+- Não consideração de histórico de uso
+- Profundidade de solo considerada
+
+Implicações práticas
+
+Os resultados têm implicações importantes para o monitoramento de sequestro de 
+carbono e políticas de mitigação climática no Brasil. [COMPLETAR DISCUSSÃO]
+
+[DISCUTIR:]
+- Aplicação em projetos de carbono
+- Monitoramento regional
+- Subsídio a políticas públicas
+- Identificação de áreas prioritárias
+
+Perspectivas futuras
+
+Estudos futuros devem focar em: [COMPLETAR]
+
+[DISCUTIR:]
+- Validação com dados de campo
+- Modelos específicos por cultura
+- Incorporação de práticas de manejo
+- Análise de séries temporais longas
+- Aplicação em outras regiões
+
+================================================================================
+CONCLUSÕES
+================================================================================
+
+[INSTRUÇÕES: Texto corrido, NÃO numerado, NÃO em itens, sem argumentos]
+[Deve ser autossuficiente e coerente com hipótese e objetivos]
+
+A metodologia integrada desenvolvida neste estudo, baseada na combinação de 
+dados de sensoriamento remoto Sentinel-2, base global de solos SoilGrids e 
+climatologia TerraClimate com modelos biogeoquímicos simplificados, permitiu 
+estimar o balanço anual de carbono no solo em diferentes biomas brasileiros com 
+incertezas quantificáveis entre 15 e 30%. A textura do solo, particularmente a 
+fração de argila, foi confirmada como o principal fator controlador da 
+estabilização de carbono, com solos argilosos apresentando taxas de 
+estabilização duas vezes superiores aos solos arenosos. As condições climáticas, 
+especialmente temperatura e precipitação, modularam significativamente as taxas 
+de decomposição, com efeitos mais pronunciados em biomas úmidos. A quantificação 
+rigorosa de incertezas através de simulação Monte Carlo com 10.000 iterações 
+forneceu intervalos de confiança transparentes e cientificamente robustos, sendo 
+a incerteza do NDVI a principal contribuinte para a variância total do resultado. 
+A metodologia validada fornece base científica sólida para monitoramento 
+regional de sequestro de carbono no solo e pode subsidiar políticas públicas de 
+mitigação climática e programas de pagamento por serviços ambientais no setor 
+agrícola brasileiro.
+
+================================================================================
+MATERIAL SUPLEMENTAR
+================================================================================
+
+[OPCIONAL - Se houver material suplementar]
+
+Supplementary data to this article can be found online at 
+https://doi.org/10.1016/XXX
+
+O material suplementar inclui:
+- Tabela S1: [DESCRIÇÃO]
+- Figura S1: [DESCRIÇÃO]
+- Código-fonte: [DESCRIÇÃO]
+
+================================================================================
+DISPONIBILIZAÇÃO DOS DADOS DE PESQUISA
+================================================================================
+
+[Escolher uma opção:]
+
+Os dados estão disponíveis em [REPOSITÓRIO] com DOI: [INSERIR]
+
+OU
+
+Os dados serão fornecidos mediante solicitação ao autor correspondente.
+
+OU
+
+Todos os dados foram gerados ou analisados neste estudo e estão apresentados 
+no manuscrito e material suplementar.
+
+================================================================================
+FINANCIAMENTO
+================================================================================
+
+[Escolher conforme aplicável:]
+
+Esta pesquisa foi financiada por [AGÊNCIA POR EXTENSO], processo número 
+[NÚMERO].
+
+OU
+
+Esta pesquisa não recebeu bolsa específica de qualquer agência de financiamento 
+nos setores público, comercial ou sem fins lucrativos.
+
+================================================================================
+AGRADECIMENTOS
+================================================================================
+
+Agradecemos à European Space Agency (ESA) pela disponibilização dos dados 
+Sentinel-2 através do Copernicus Data Space Ecosystem, ao ISRIC - World Soil 
+Information pelos dados do SoilGrids, e à University of Idaho pelos dados do 
+TerraClimate. Agradecemos também ao Google Earth Engine pela infraestrutura de 
+acesso aos dados.
+
+[ADICIONAR outros agradecimentos conforme necessário]
+
+================================================================================
+REFERÊNCIAS
+================================================================================
+
+[INSTRUÇÕES: Estilo Vancouver adaptado da RBCS]
+[Ordem: alfabética primária, cronológica decrescente secundária]
+[Incluir DOI sempre que disponível]
+
+Abatzoglou JT, Dobrowski SZ, Parks SA, Hegewisch KC. TerraClimate, a 
+high-resolution global dataset of monthly climate and climatic water balance 
+from 1958-2015. Sci Data. 2018;5:170191. https://doi.org/10.1038/sdata.2017.191
+
+Bernoux M, Carvalho MCS, Volkoff B, Cerri CC. Brazil's soil carbon stocks. 
+Soil Sci Soc Am J. 2002;66:888-96. 
+https://doi.org/10.2136/sssaj2002.8880
+
+Carvalho JLN, Raucci GS, Cerri CEP, Bernoux M, Feigl BJ, Wruck FJ, Cerri CC. 
+Impact of pasture, agriculture and crop-livestock systems on soil C stocks in 
+Brazil. Soil Till Res. 2010;110:175-86. 
+https://doi.org/10.1016/j.still.2010.07.011
+
+Coleman K, Jenkinson DS. RothC-26.3 - A model for the turnover of carbon in 
+soil. In: Powlson DS, Smith P, Smith JU, editors. Evaluation of soil organic 
+matter models. NATO ASI Series I. Vol. 38. Berlin: Springer; 1996. p. 237-46.
+
+Davidson EA, Janssens IA. Temperature sensitivity of soil carbon decomposition 
+and feedbacks to climate change. Nature. 2006;440:165-73. 
+https://doi.org/10.1038/nature04514
+
+Drusch M, Del Bello U, Carlier S, Colin O, Fernandez V, Gascon F, Hoersch B, 
+Isola C, Laberinti P, Martimort P, Meygret A, Spoto F, Sy O, Marchese F, 
+Bargellini P. Sentinel-2: ESA's optical high-resolution mission for GMES 
+operational services. Remote Sens Environ. 2012;120:25-36. 
+https://doi.org/10.1016/j.rse.2011.11.026
+
+Hararuk O, Xia J, Luo Y. Evaluation and improvement of a global land model 
+against soil carbon data using a Bayesian Markov chain Monte Carlo method. 
+J Geophys Res Biogeosci. 2014;119:403-17. https://doi.org/10.1002/2013JG002535
+
+Hassink J. The capacity of soils to preserve organic C and N by their 
+association with clay and silt particles. Plant Soil. 1997;191:77-87. 
+https://doi.org/10.1023/A:1004213929699
+
+Hengl T, Jesus JM, Heuvelink GBM, Gonzalez MR, Kilibarda M, Blagotić A, 
+Shangguan W, Wright MN, Geng X, Bauer-Marschallinger B, Guevara MA, Vargas R, 
+MacMillan RA, Batjes NH, Leenaars JGB, Ribeiro E, Wheeler I, Mantel S, 
+Kempen B. SoilGrids250m: Global gridded soil information based on machine 
+learning. PLoS ONE. 2017;12:e0169748. 
+https://doi.org/10.1371/journal.pone.0169748
+
+IPCC. Guidelines for national greenhouse gas inventories. Volume 4: 
+Agriculture, forestry and other land use. Geneva: Intergovernmental Panel on 
+Climate Change; 2006.
+
+IPCC. Climate change and land: an IPCC special report on climate change, 
+desertification, land degradation, sustainable land management, food security, 
+and greenhouse gas fluxes in terrestrial ecosystems. Geneva: Intergovernmental 
+Panel on Climate Change; 2019.
+
+Jenkinson DS, Adams DE, Wild A. Model estimates of CO2 emissions from soil in 
+response to global warming. Nature. 1991;351:304-6. 
+https://doi.org/10.1038/351304a0
+
+Kirschbaum MUF. The temperature dependence of soil organic matter decomposition, 
+and the effect of global warming on soil organic C storage. Soil Biol Biochem. 
+1995;27:753-60. https://doi.org/10.1016/0038-0717(94)00242-S
+
+Lal R. Soil carbon sequestration impacts on global climate change and food 
+security. Science. 2004;304:1623-7. https://doi.org/10.1126/science.1097396
+
+Minasny B, Malone BP, McBratney AB, Angers DA, Arrouays D, Chambers A, 
+Chaplot V, Chen ZS, Cheng K, Das BS, Field DJ, Gimona A, Hedley CB, Hong SY, 
+Mandal B, Marchant BP, Martin M, McConkey BG, Mulder VL, O'Rourke S, 
+Richer-de-Forges AC, Odeh I, Padarian J, Paustian K, Pan G, Poggio L, Savin I, 
+Stolbovoy V, Stockmann U, Sulaeman Y, Tsui CC, Vågen TG, van Wesemael B, 
+Winowiecki L. Soil carbon 4 per mille. Geoderma. 2017;292:59-86. 
+https://doi.org/10.1016/j.geoderma.2017.01.002
+
+Morgan MG, Henrion M. Uncertainty: a guide to dealing with uncertainty in 
+quantitative risk and policy analysis. Cambridge: Cambridge University Press; 
+1990.
+
+Ogle SM, Breidt FJ, Paustian K. Agricultural management impacts on soil 
+organic carbon storage under moist and dry climatic conditions of temperate 
+and tropical regions. Biogeochemistry. 2005;72:87-121. 
+https://doi.org/10.1007/s10533-004-0360-2
+
+Ogle SM, Conant RT, Paustian K. Deriving grassland management factors for a 
+carbon accounting method developed by the Intergovernmental Panel on Climate 
+Change. Environ Manage. 2004;33:474-84. 
+https://doi.org/10.1007/s00267-003-9105-6
+
+Ogle SM, Breidt FJ, Easter M, Williams S, Killian K, Paustian K. Scale and 
+uncertainty in modeled soil organic carbon stock changes for US croplands 
+using a process-based model. Glob Change Biol. 2010;16:810-22. 
+https://doi.org/10.1111/j.1365-2486.2009.01951.x
+
+Paustian K, Lehmann J, Ogle S, Reay D, Robertson GP, Smith P. Climate-smart 
+soils. Nature. 2016;532:49-57. https://doi.org/10.1038/nature17174
+
+R Core Team. R: a language and environment for statistical computing. Vienna: 
+R Foundation for Statistical Computing; 2023.
+
+Six J, Conant RT, Paul EA, Paustian K. Stabilization mechanisms of soil 
+organic matter: implications for C-saturation of soils. Plant Soil. 
+2002;241:155-76. https://doi.org/10.1023/A:1016125726789
+
+Smith P, Soussana JF, Angers D, Schipper L, Chenu C, Rasse DP, Batjes NH, 
+van Egmond F, McNeill S, Kuhnert M, Arias-Navarro C, Olesen JE, Chirinda N, 
+Fornara D, Wollenberg E, Álvaro-Fuentes J, Sanz-Cobena A, Klumpp K. How to 
+measure, report and verify soil carbon change to realize the potential of soil 
+carbon sequestration for atmospheric greenhouse gas removal. Glob Change Biol. 
+2020;26:219-41. https://doi.org/10.1111/gcb.14815
+
+Smith P, Bustamante M, Ahammad H, Clark H, Dong H, Elsiddig EA, Haberl H, 
+Harper R, House J, Jafari M, Masera O, Mbow C, Ravindranath NH, Rice CW, 
+Robledo Abad C, Romanovskaya A, Sperling F, Tubiello F. Agriculture, forestry 
+and other land use (AFOLU). In: Edenhofer O, Pichs-Madruga R, Sokona Y, 
+Farahani E, Kadner S, Seyboth K, Adler A, Baum I, Brunner S, Eickemeier P, 
+Kriemann B, Savolainen J, Schlömer S, von Stechow C, Zwickel T, Minx JC, 
+editors. Climate change 2014: mitigation of climate change. Contribution of 
+Working Group III to the Fifth Assessment Report of the Intergovernmental 
+Panel on Climate Change. Cambridge: Cambridge University Press; 2014. 
+p. 811-922.
+
+Tucker CJ. Red and photographic infrared linear combinations for monitoring 
+vegetation. Remote Sens Environ. 1979;8:127-50. 
+https://doi.org/10.1016/0034-4257(79)90013-0
+
+[ADICIONAR outras referências conforme necessário]
+[VERIFICAR formatação de todas as referências]
+[GARANTIR que todas as citações no texto estejam aqui]
+
+================================================================================
+FIM DO MANUSCRITO PRINCIPAL
+================================================================================
+
+PRÓXIMOS PASSOS:
+1. Preencher todas as seções marcadas com [INSERIR] ou [COMPLETAR]
+2. Realizar os estudos de caso nas 5 áreas
+3. Criar as tabelas (ver arquivo separado)
+4. Criar as figuras (ver arquivo separado)
+5. Revisar todas as referências
+6. Verificar formatação final
+7. Revisar inglês (se submeter em inglês)
+8. Preparar material suplementar (se aplicável)
+

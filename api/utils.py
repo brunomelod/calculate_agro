@@ -3,10 +3,7 @@ from typing import List, Tuple
 
 
 def calculate_polygon_area(coordinates: List[Tuple[float, float]]) -> float:
-    """
-    Calcula a área de um polígono em coordenadas esféricas.
-    Retorna a área em hectares.
-    """
+
     if len(coordinates) < 3:
         return 0.0
     

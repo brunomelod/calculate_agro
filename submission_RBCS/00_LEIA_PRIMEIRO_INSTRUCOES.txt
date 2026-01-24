@@ -1,0 +1,423 @@
+================================================================================
+INSTRUÇÕES PARA SUBMISSÃO À RBCS
+Revista Brasileira de Ciência do Solo
+================================================================================
+
+LEIA ESTE DOCUMENTO PRIMEIRO!
+
+Este pacote contém todos os documentos necessários para submissão do seu 
+manuscrito à Revista Brasileira de Ciência do Solo (RBCS).
+
+Data de criação: Dezembro 2023
+Versão: 1.0
+
+================================================================================
+📁 ESTRUTURA DOS ARQUIVOS CRIADOS
+================================================================================
+
+submission_RBCS/
+├── 00_LEIA_PRIMEIRO_INSTRUCOES.txt ← VOCÊ ESTÁ AQUI
+├── 01_CARTA_APRESENTACAO.txt
+├── 02_TITLE_PAGE.txt
+├── 03_MANUSCRITO_PRINCIPAL.txt
+├── 04_FORMULARIO_CIENCIA_ABERTA.txt
+└── 05_TEMPLATES_TABELAS_FIGURAS.txt
+
+================================================================================
+⚠️ IMPORTANTE: O QUE VOCÊ PRECISA FAZER ANTES DE SUBMETER
+================================================================================
+
+O artigo foi ESTRUTURADO mas ainda precisa de DADOS REAIS. Você precisa:
+
+1. ✅ VALIDAÇÃO COM DADOS REAIS (CRÍTICO!)
+   - Executar seu sistema em 5 áreas diferentes (um por bioma)
+   - Documentar todos os resultados
+   - Criar tabelas com dados reais
+   - Criar figuras com resultados reais
+   
+2. ✅ PREENCHER INFORMAÇÕES
+   - Nomes dos autores e afiliações
+   - Dados pessoais (ORCID, emails, telefones)
+   - Datas
+   - Todas as seções marcadas com [INSERIR] ou [COMPLETAR]
+
+3. ✅ CRIAR MATERIAIS VISUAIS
+   - 4 tabelas (templates fornecidos)
+   - 4 figuras (descrições fornecidas)
+   - Material suplementar (opcional)
+
+4. ✅ REVISÃO
+   - Revisar todo o texto
+   - Verificar referências
+   - Revisar inglês (se submeter em inglês)
+
+================================================================================
+📋 CHECKLIST COMPLETO - ANTES DA SUBMISSÃO
+================================================================================
+
+ETAPA 1: COLETA DE DADOS (1-2 SEMANAS)
+[ ] Selecionar 5 áreas de estudo (uma por bioma)
+[ ] Executar o sistema para cada área
+[ ] Documentar coordenadas, datas, parâmetros
+[ ] Coletar todos os resultados
+[ ] Organizar dados em planilhas
+
+ETAPA 2: ANÁLISE DOS DADOS (1 SEMANA)
+[ ] Calcular estatísticas descritivas
+[ ] Realizar análise de variância (ANOVA)
+[ ] Fazer análise de sensibilidade
+[ ] Calcular intervalos de confiança
+[ ] Preparar dados para tabelas e figuras
+
+ETAPA 3: CRIAÇÃO DE TABELAS (2-3 DIAS)
+[ ] Tabela 1: Caracterização das áreas
+[ ] Tabela 2: Dados de entrada
+[ ] Tabela 3: Resultados de balanço de carbono
+[ ] Tabela 4: Análise de sensibilidade
+[ ] Verificar formatação RBCS
+
+ETAPA 4: CRIAÇÃO DE FIGURAS (3-5 DIAS)
+[ ] Figura 1: Mapa das áreas de estudo
+[ ] Figura 2: Séries temporais de NDVI
+[ ] Figura 3: Balanço de carbono com IC
+[ ] Figura 4: Tornado plot (sensibilidade)
+[ ] Exportar em alta resolução
+[ ] Salvar versões editáveis
+
+ETAPA 5: PREENCHIMENTO DOS DOCUMENTOS (2-3 DIAS)
+[ ] 01_CARTA_APRESENTACAO.txt
+    [ ] Preencher data
+    [ ] Preencher nome do autor correspondente
+    [ ] Revisar todos os 5 itens obrigatórios
+    [ ] Assinar
+
+[ ] 02_TITLE_PAGE.txt
+    [ ] Inserir nomes completos dos autores (sem títulos!)
+    [ ] Inserir afiliações completas (sem abreviações!)
+    [ ] Inserir ORCID de TODOS os autores
+    [ ] Preencher CRediT Taxonomy
+    [ ] Inserir dados do autor correspondente
+    [ ] Declarar financiamento
+    [ ] Escrever agradecimentos
+
+[ ] 03_MANUSCRITO_PRINCIPAL.txt
+    [ ] Ajustar Highlights (85 caracteres cada)
+    [ ] Preencher Abstract com dados reais
+    [ ] Completar Introdução
+    [ ] Completar Material e Métodos com detalhes das áreas
+    [ ] Inserir TODOS os resultados (seção Resultados)
+    [ ] Escrever Discussão completa
+    [ ] Revisar Conclusões
+    [ ] Inserir tabelas no final
+    [ ] Inserir figuras no final
+    [ ] Verificar todas as referências
+    [ ] Revisar formatação
+
+[ ] 04_FORMULARIO_CIENCIA_ABERTA.txt
+    [ ] Decidir sobre Preprint
+    [ ] Decidir sobre repositório de dados
+    [ ] Preencher informações de código/software
+    [ ] Assinar
+
+ETAPA 6: REGISTRO E PREPARAÇÃO (1 DIA)
+[ ] Registrar ORCID para todos os autores (se ainda não tiver)
+[ ] Criar conta no ScholarOne™
+[ ] Preparar arquivos em formato Word (.docx)
+[ ] Verificar tamanho dos arquivos
+
+ETAPA 7: REVISÃO FINAL (2-3 DIAS)
+[ ] Revisar ortografia e gramática
+[ ] Verificar consistência entre seções
+[ ] Conferir todas as citações
+[ ] Verificar formatação de referências (Vancouver)
+[ ] Revisar tabelas e figuras
+[ ] Verificar que todos os [INSERIR] foram preenchidos
+[ ] Revisar inglês por profissional (se submeter em inglês)
+
+ETAPA 8: SUBMISSÃO (1 DIA)
+[ ] Acessar ScholarOne™ da RBCS
+[ ] Fazer upload de todos os documentos
+[ ] Preencher formulários online
+[ ] Revisar antes de submeter
+[ ] Submeter!
+
+================================================================================
+🎯 ROTEIRO PARA VALIDAÇÃO COM DADOS REAIS
+================================================================================
+
+PASSO 1: SELECIONAR ÁREAS DE ESTUDO
+
+Bioma 1 - CERRADO (Goiás)
+- Latitude: [INSERIR]
+- Longitude: [INSERIR]
+- Justificativa: [Área representativa do Cerrado, uso agrícola...]
+
+Bioma 2 - MATA ATLÂNTICA (São Paulo)
+- Latitude: [INSERIR]
+- Longitude: [INSERIR]
+- Justificativa: [Área representativa da Mata Atlântica...]
+
+Bioma 3 - PAMPA (Rio Grande do Sul)
+- Latitude: [INSERIR]
+- Longitude: [INSERIR]
+- Justificativa: [Área representativa do Pampa...]
+
+Bioma 4 - AMAZÔNIA (Pará)
+- Latitude: [INSERIR]
+- Longitude: [INSERIR]
+- Justificativa: [Área representativa da Amazônia...]
+
+Bioma 5 - CAATINGA (Bahia)
+- Latitude: [INSERIR]
+- Longitude: [INSERIR]
+- Justificativa: [Área representativa da Caatinga...]
+
+PASSO 2: EXECUTAR O SISTEMA
+
+Para cada área, execute:
+
+```python
+from carbon_core.carbon_balance import calculate_annual_carbon_balance_from_location
+from carbon_core.config import SENTINEL_HUB_CLIENT_ID, SENTINEL_HUB_CLIENT_SECRET
+
+# Exemplo para Cerrado
+resultado_cerrado = calculate_annual_carbon_balance_from_location(
+    latitude=-15.7801,  # Exemplo
+    longitude=-47.9292,  # Exemplo
+    start_date="2023-01-01",
+    end_date="2023-12-31",
+    client_id=SENTINEL_HUB_CLIENT_ID,
+    client_secret=SENTINEL_HUB_CLIENT_SECRET
+)
+
+# Salvar resultados
+import json
+with open('resultado_cerrado.json', 'w') as f:
+    json.dump(resultado_cerrado, f, indent=2)
+```
+
+Repita para todas as 5 áreas!
+
+PASSO 3: DOCUMENTAR RESULTADOS
+
+Para cada área, anote:
+- NDVI médio e desvio padrão
+- Fração de argila (%)
+- Temperatura média anual (°C)
+- Precipitação anual (mm)
+- Biomassa estimada (t/ha)
+- Entrada de carbono (tC/ha/ano)
+- Carbono estabilizado (tC/ha/ano)
+- Perdas por decomposição (tC/ha/ano)
+- ΔSOC (tC/ha/ano)
+- CO2e (tCO2/ha/ano)
+- Intervalo de confiança 95%
+- Incerteza relativa (%)
+
+PASSO 4: CLASSIFICAR OS SOLOS
+
+Para áreas no Brasil, classificar segundo SiBCS (2018):
+- Consultar: https://www.embrapa.br/solos/sibcs
+- Usar Tabela de Equivalência para WRB/Soil Taxonomy
+- Incluir ambas as classificações no manuscrito
+
+PASSO 5: ANÁLISE ESTATÍSTICA
+
+No R ou Python:
+- ANOVA para comparar biomas
+- Teste de Tukey para grupos
+- Regressão múltipla
+- Análise de sensibilidade
+- Gráficos estatísticos
+
+================================================================================
+🌐 LINKS ÚTEIS
+================================================================================
+
+RBCS:
+- Site oficial: https://www.rbcsjournal.org/
+- Submissão ScholarOne: https://mc04.manuscriptcentral.com/rbcs-scielo
+- Instruções aos autores: https://www.rbcsjournal.org/instructions-for-authors/
+
+ORCID:
+- Registro: https://orcid.org/register
+
+Repositórios de Dados:
+- SciELO Data: https://data.scielo.org/
+- Zenodo: https://zenodo.org/
+- Figshare: https://figshare.com/
+
+Servidores de Preprint:
+- SciELO Preprints: https://preprints.scielo.org/
+- bioRxiv: https://www.biorxiv.org/
+
+Classificação de Solos:
+- SiBCS (2018): https://www.embrapa.br/solos/sibcs
+- WRB: http://www.fao.org/soils-portal/soil-survey/soil-classification/world-reference-base/
+- Soil Taxonomy: https://www.nrcs.usda.gov/wps/portal/nrcs/main/soils/survey/class/taxonomy/
+
+Gerenciadores de Referências:
+- Mendeley: https://www.mendeley.com/
+- Zotero: https://www.zotero.org/
+- Template RBCS disponível em ambos!
+
+================================================================================
+📊 EXEMPLO DE CRONOGRAMA
+================================================================================
+
+Semana 1-2: Validação com dados reais
+- Selecionar áreas
+- Executar sistema
+- Coletar resultados
+
+Semana 3: Análise de dados
+- Estatísticas
+- Tabelas
+- Preparar dados para figuras
+
+Semana 4: Criação de materiais visuais
+- Criar 4 tabelas
+- Criar 4 figuras
+- Material suplementar
+
+Semana 5: Preenchimento de documentos
+- Carta de apresentação
+- Title page
+- Manuscrito principal
+- Formulário ciência aberta
+
+Semana 6: Revisão e submissão
+- Revisão completa
+- Revisão de inglês
+- Submissão!
+
+TOTAL: ~6 semanas de trabalho
+
+================================================================================
+❓ PERGUNTAS FREQUENTES
+================================================================================
+
+P: Posso submeter em português?
+R: Sim! A RBCS aceita submissão em português ou inglês. Se aceito, será 
+   necessário traduzir para inglês (custo dos autores).
+
+P: Preciso depositar em Preprint?
+R: Não é obrigatório, mas é FORTEMENTE RECOMENDADO pela RBCS.
+
+P: Quantas figuras posso ter?
+R: Recomendado máximo 4 tabelas + 4 figuras. Mais que isso pode ser 
+   material suplementar.
+
+P: Como classificar solos fora do Brasil?
+R: Use WRB ou Soil Taxonomy diretamente, sem necessidade de equivalência 
+   com SiBCS.
+
+P: O que fazer se não tenho dados de campo para validar?
+R: Compare seus resultados com valores publicados na literatura para 
+   regiões similares.
+
+P: Posso usar o sistema web como foco do artigo?
+R: NÃO para RBCS! O foco deve ser nos PROCESSOS DE CARBONO NO SOLO. 
+   O sistema é apenas a ferramenta.
+
+P: Preciso de todos os autores com ORCID?
+R: SIM! É obrigatório para submissão.
+
+P: Quanto tempo demora a revisão?
+R: Varia, mas geralmente 2-6 meses. Acompanhe pelo ScholarOne.
+
+================================================================================
+⚠️ ERROS COMUNS A EVITAR
+================================================================================
+
+❌ NÃO submeter sem dados reais de validação
+❌ NÃO focar no sistema web/tecnologia
+❌ NÃO esquecer a hipótese explícita na Introdução
+❌ NÃO usar abreviações em nomes de autores ou instituições
+❌ NÃO incluir titulação acadêmica nos nomes
+❌ NÃO esquecer equivalência SiBCS-WRB para solos brasileiros
+❌ NÃO deixar [INSERIR] ou [COMPLETAR] no texto final
+❌ NÃO submeter sem revisar inglês (se em inglês)
+❌ NÃO esquecer de numerar equações
+❌ NÃO usar mais de 4 tabelas + 4 figuras (recomendado)
+
+================================================================================
+✅ CHECKLIST FINAL ANTES DE CLICAR "SUBMIT"
+================================================================================
+
+DOCUMENTOS:
+[ ] Carta de apresentação completa e assinada
+[ ] Title page com todos os autores e ORCID
+[ ] Manuscrito principal completo (sem [INSERIR])
+[ ] Formulário de Ciência Aberta preenchido
+[ ] Tabelas formatadas corretamente
+[ ] Figuras em alta resolução
+[ ] Material suplementar (se aplicável)
+
+CONTEÚDO:
+[ ] Hipótese explícita na Introdução
+[ ] Dados reais de 5 áreas
+[ ] Resultados completos com estatísticas
+[ ] Discussão aprofundada
+[ ] Conclusões coerentes com hipótese
+[ ] Todas as referências verificadas
+[ ] Formatação Vancouver nas referências
+
+QUALIDADE:
+[ ] Ortografia e gramática revisadas
+[ ] Inglês revisado por profissional (se aplicável)
+[ ] Tabelas e figuras autoexplicativas
+[ ] Consistência entre seções
+[ ] Todos os autores aprovaram
+
+ÉTICA E CONFORMIDADE:
+[ ] Todos os autores cientes e de acordo
+[ ] Sem conflito de interesse
+[ ] Dados éticos e legais
+[ ] Originalidade garantida
+[ ] Não submetido a outra revista
+
+================================================================================
+🎉 APÓS A SUBMISSÃO
+================================================================================
+
+1. Você receberá confirmação por email
+2. O manuscrito passará por avaliação preliminar (1-2 semanas)
+3. Se aprovado, será enviado para revisores (2-6 meses)
+4. Você receberá os pareceres
+5. Faça as correções solicitadas
+6. Resubmeta com carta de resposta aos revisores
+7. Aguarde decisão final
+8. Se aceito: preparar versão final, resumo gráfico, etc.
+9. Publicação!
+
+================================================================================
+📞 CONTATO
+================================================================================
+
+Dúvidas sobre a RBCS:
+- Email: autores@sbcs.org.br
+- Site: https://www.rbcsjournal.org/
+
+Suporte ScholarOne:
+- Disponível na plataforma
+
+================================================================================
+💡 DICA FINAL
+================================================================================
+
+Não se apresse! É melhor fazer um trabalho completo e bem feito do que 
+submeter algo incompleto. A RBCS é uma revista de qualidade e espera 
+manuscritos bem elaborados.
+
+Boa sorte com sua submissão! 🍀
+
+================================================================================
+FIM DAS INSTRUÇÕES
+================================================================================
+
+ÚLTIMA ATUALIZAÇÃO: Dezembro 2023
+VERSÃO: 1.0
+
+Para mais informações, consulte os outros arquivos nesta pasta.
+

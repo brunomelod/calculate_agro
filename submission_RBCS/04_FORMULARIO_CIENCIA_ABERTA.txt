@@ -1,0 +1,334 @@
+================================================================================
+FORMULÁRIO DE CONFORMIDADE COM A CIÊNCIA ABERTA
+Revista Brasileira de Ciência do Solo (RBCS)
+================================================================================
+
+[INSTRUÇÕES: Este formulário deve ser preenchido no momento da submissão]
+[A RBCS aceita e incentiva, ainda em caráter não obrigatório, o depósito em 
+Preprint e Repositórios de Dados]
+
+================================================================================
+1. INFORMAÇÕES DO MANUSCRITO
+================================================================================
+
+Título do manuscrito:
+Quantificação de Incertezas na Estimativa de Balanço de Carbono no Solo em 
+Diferentes Biomas Brasileiros: Integração de Sensoriamento Remoto Sentinel-2, 
+SoilGrids e TerraClimate
+
+Autor correspondente:
+[NOME COMPLETO]
+
+Data de submissão:
+[DATA]
+
+================================================================================
+2. DEPÓSITO EM SERVIDOR DE PREPRINT
+================================================================================
+
+[MARCAR UMA OPÇÃO]
+
+( ) SIM - O manuscrito foi depositado em servidor de Preprint
+( ) NÃO - O manuscrito não foi depositado em servidor de Preprint
+( ) PRETENDO DEPOSITAR - Planejo depositar antes ou durante o processo de revisão
+
+================================================================================
+2.1. SE DEPOSITOU EM PREPRINT, FORNECER INFORMAÇÕES:
+================================================================================
+
+Servidor de Preprint:
+( ) SciELO Preprints (https://preprints.scielo.org/)
+( ) bioRxiv (https://www.biorxiv.org/)
+( ) arXiv (https://arxiv.org/)
+( ) ResearchSquare (https://www.researchsquare.com/)
+( ) Outro: [ESPECIFICAR]
+
+DOI do Preprint:
+[INSERIR DOI]
+
+Data do depósito:
+[INSERIR DATA]
+
+Link de acesso:
+[INSERIR URL]
+
+Versão depositada:
+( ) Versão submetida à RBCS
+( ) Versão anterior à submissão
+( ) Outra: [ESPECIFICAR]
+
+================================================================================
+2.2. BENEFÍCIOS DO DEPÓSITO EM PREPRINT
+================================================================================
+
+O depósito em servidor de Preprint oferece:
+✓ Maior acessibilidade e transparência
+✓ Agilidade no compartilhamento de informação
+✓ Estabelecimento de prioridade científica
+✓ Possibilidade de receber feedback da comunidade
+✓ Maior visibilidade para o trabalho
+
+IMPORTANTE: O depósito em Preprint NÃO caracteriza publicação prévia e é 
+INCENTIVADO pela RBCS.
+
+NOTA: Manuscritos em Preprint serão submetidos à revisão simples cego (apenas 
+identidade dos autores é conhecida), ao invés de duplo cego.
+
+================================================================================
+3. DEPÓSITO DE DADOS EM REPOSITÓRIO
+================================================================================
+
+[MARCAR UMA OPÇÃO]
+
+( ) SIM - Os dados estão ou serão depositados em repositório
+( ) NÃO - Os dados não serão depositados em repositório
+( ) NÃO SE APLICA - O manuscrito não gera dados que possam ser depositados
+
+================================================================================
+3.1. SE DEPOSITOU OU DEPOSITARÁ OS DADOS, FORNECER INFORMAÇÕES:
+================================================================================
+
+Status do depósito:
+( ) Já depositado
+( ) Será depositado antes da publicação
+( ) Será depositado após aceitação do manuscrito
+
+Repositório escolhido:
+( ) SciELO Data (https://data.scielo.org/)
+( ) Zenodo (https://zenodo.org/)
+( ) Figshare (https://figshare.com/)
+( ) Dryad (https://datadryad.org/)
+( ) Mendeley Data (https://data.mendeley.com/)
+( ) Repositório institucional: [ESPECIFICAR]
+( ) Outro: [ESPECIFICAR]
+
+DOI dos dados (se já depositado):
+[INSERIR DOI]
+
+Link de acesso:
+[INSERIR URL]
+
+Tipo de dados depositados:
+[ ] Dados brutos de campo
+[ ] Dados processados
+[ ] Códigos de análise/scripts
+[ ] Imagens/fotografias
+[ ] Dados de sensoriamento remoto
+[ ] Planilhas de cálculo
+[ ] Outros: [ESPECIFICAR]
+
+Licença de uso dos dados:
+( ) CC0 (Domínio público)
+( ) CC BY 4.0 (Atribuição)
+( ) CC BY-SA 4.0 (Atribuição-CompartilhaIgual)
+( ) CC BY-NC 4.0 (Atribuição-NãoComercial)
+( ) Outra: [ESPECIFICAR]
+
+================================================================================
+3.2. SE NÃO DEPOSITARÁ OS DADOS, JUSTIFICAR:
+================================================================================
+
+Motivo para não depositar:
+( ) Dados confidenciais ou sensíveis
+( ) Restrições institucionais
+( ) Dados de terceiros com restrições de uso
+( ) Dados disponíveis mediante solicitação
+( ) Outro: [ESPECIFICAR]
+
+Justificativa detalhada:
+[INSERIR TEXTO]
+
+================================================================================
+4. DISPONIBILIZAÇÃO DE CÓDIGO-FONTE/SOFTWARE
+================================================================================
+
+O manuscrito envolve desenvolvimento de código/software?
+( ) SIM
+( ) NÃO
+
+================================================================================
+4.1. SE SIM, FORNECER INFORMAÇÕES:
+================================================================================
+
+O código será disponibilizado?
+( ) SIM - Já disponível
+( ) SIM - Será disponibilizado antes da publicação
+( ) NÃO - [JUSTIFICAR]
+
+Plataforma de disponibilização:
+( ) GitHub (https://github.com/)
+( ) GitLab (https://gitlab.com/)
+( ) Bitbucket (https://bitbucket.org/)
+( ) Zenodo
+( ) Repositório institucional
+( ) Outra: [ESPECIFICAR]
+
+Link de acesso:
+[INSERIR URL]
+
+DOI (se disponível):
+[INSERIR DOI]
+
+Licença do software:
+( ) MIT License
+( ) GPL (GNU General Public License)
+( ) Apache License 2.0
+( ) BSD License
+( ) Creative Commons
+( ) Outra: [ESPECIFICAR]
+
+Linguagem de programação:
+[ ] Python
+[ ] R
+[ ] MATLAB
+[ ] JavaScript
+[ ] Outra: [ESPECIFICAR]
+
+================================================================================
+5. MATERIAL SUPLEMENTAR
+================================================================================
+
+O manuscrito inclui material suplementar?
+( ) SIM
+( ) NÃO
+
+================================================================================
+5.1. SE SIM, DESCREVER O MATERIAL SUPLEMENTAR:
+================================================================================
+
+Tipo de material suplementar:
+[ ] Tabelas adicionais
+[ ] Figuras adicionais
+[ ] Dados brutos
+[ ] Análises estatísticas detalhadas
+[ ] Fotografias
+[ ] Vídeos
+[ ] Códigos/scripts
+[ ] Outro: [ESPECIFICAR]
+
+Descrição do conteúdo:
+[INSERIR DESCRIÇÃO]
+
+Formato dos arquivos:
+[INSERIR: PDF, XLSX, CSV, TXT, JPG, MP4, etc.]
+
+================================================================================
+6. PRINCÍPIOS FAIR
+================================================================================
+
+Os dados e materiais seguem os princípios FAIR?
+
+F - Findable (Encontrável):
+( ) SIM - Os dados têm identificador persistente (DOI)
+( ) PARCIALMENTE
+( ) NÃO
+
+A - Accessible (Acessível):
+( ) SIM - Os dados são acessíveis através de protocolo aberto
+( ) PARCIALMENTE - Acesso mediante solicitação
+( ) NÃO
+
+I - Interoperable (Interoperável):
+( ) SIM - Os dados usam formatos padrão e abertos
+( ) PARCIALMENTE
+( ) NÃO
+
+R - Reusable (Reutilizável):
+( ) SIM - Os dados têm licença clara e metadados completos
+( ) PARCIALMENTE
+( ) NÃO
+
+================================================================================
+7. DECLARAÇÃO DE TRANSPARÊNCIA
+================================================================================
+
+Declaro que:
+
+[ ] Todos os dados necessários para reproduzir as análises estão disponíveis 
+    ou serão disponibilizados conforme indicado neste formulário
+
+[ ] Os métodos estão descritos com detalhes suficientes para permitir a 
+    reprodução do estudo
+
+[ ] Todas as fontes de dados de terceiros estão adequadamente citadas
+
+[ ] As limitações e incertezas dos dados e métodos estão claramente 
+    apresentadas no manuscrito
+
+[ ] Estou ciente das políticas de Ciência Aberta da RBCS
+
+================================================================================
+8. OBSERVAÇÕES ADICIONAIS
+================================================================================
+
+[ESPAÇO PARA COMENTÁRIOS ADICIONAIS SOBRE PRÁTICAS DE CIÊNCIA ABERTA]
+
+[INSERIR TEXTO, SE APLICÁVEL]
+
+================================================================================
+9. RECOMENDAÇÕES DA RBCS
+================================================================================
+
+A RBCS recomenda:
+
+✓ Depósito em servidor de Preprint para maior transparência e agilidade
+✓ Depósito de dados em repositório confiável com DOI
+✓ Disponibilização de códigos/scripts em plataformas abertas
+✓ Uso de licenças abertas (CC BY 4.0 para dados, MIT/GPL para software)
+✓ Seguir os princípios FAIR para dados e materiais
+✓ Citar adequadamente dados de terceiros
+
+Repositórios recomendados:
+- SciELO Data: https://data.scielo.org/
+- Zenodo: https://zenodo.org/
+- Figshare: https://figshare.com/
+- Re3data (busca de repositórios): https://www.re3data.org/
+
+Servidores de Preprint recomendados:
+- SciELO Preprints: https://preprints.scielo.org/
+- bioRxiv: https://www.biorxiv.org/
+
+================================================================================
+10. ASSINATURA
+================================================================================
+
+Autor correspondente:
+[NOME COMPLETO]
+
+Data:
+[DATA]
+
+Assinatura:
+_________________________________
+
+ORCID:
+https://orcid.org/XXXX-XXXX-XXXX-XXXX
+
+E-mail:
+[EMAIL]
+
+================================================================================
+CHECKLIST FINAL
+================================================================================
+
+[ ] Informei sobre depósito em Preprint (se aplicável)
+[ ] Informei sobre depósito de dados em repositório
+[ ] Informei sobre disponibilização de código (se aplicável)
+[ ] Descrivi o material suplementar (se aplicável)
+[ ] Avaliei conformidade com princípios FAIR
+[ ] Li e concordo com as recomendações da RBCS
+[ ] Assinei o formulário
+
+================================================================================
+FIM DO FORMULÁRIO DE CIÊNCIA ABERTA
+================================================================================
+
+NOTA IMPORTANTE:
+Este formulário deve ser submetido junto com a carta de apresentação, title 
+page e manuscrito principal no sistema ScholarOne™ da RBCS.
+
+Para mais informações sobre Ciência Aberta, consulte:
+- Políticas da RBCS: https://www.rbcsjournal.org/
+- Princípios FAIR: https://www.go-fair.org/
+- Open Science Framework: https://osf.io/
+

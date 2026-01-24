@@ -1,0 +1,236 @@
+================================================================================
+CARTA DE APRESENTAÇÃO (COVER LETTER)
+Revista Brasileira de Ciência do Solo (RBCS)
+================================================================================
+
+Data: [INSERIR DATA]
+
+Ao Editor-Chefe
+Revista Brasileira de Ciência do Solo (RBCS)
+
+Prezado(a) Editor(a),
+
+================================================================================
+1. TÍTULO DO MANUSCRITO
+================================================================================
+
+"Quantificação de Incertezas na Estimativa de Balanço de Carbono no Solo em 
+Diferentes Biomas Brasileiros: Integração de Sensoriamento Remoto Sentinel-2, 
+SoilGrids e TerraClimate"
+
+Título em inglês:
+"Uncertainty Quantification in Soil Carbon Balance Estimation Across Different 
+Brazilian Biomes: Integration of Sentinel-2 Remote Sensing, SoilGrids and 
+TerraClimate Data"
+
+================================================================================
+2. DECLARAÇÃO DE ORIGINALIDADE E EXCLUSIVIDADE
+================================================================================
+
+Declaramos que o trabalho apresentado é original e inédito, não tendo sido 
+submetido nem publicado, na íntegra ou em parte, em nenhuma outra revista 
+científica. O manuscrito não está sendo considerado para publicação em nenhum 
+outro periódico.
+
+O conteúdo deste manuscrito não foi previamente divulgado, exceto na forma de 
+resumo em congresso [OPCIONAL: especificar se aplicável].
+
+[OPCIONAL] O manuscrito foi depositado no servidor de Preprint [NOME DO 
+SERVIDOR] em [DATA], conforme recomendado pela RBCS para maior transparência 
+e agilidade no compartilhamento científico.
+
+================================================================================
+3. DECLARAÇÃO DE CIÊNCIA E CONCORDÂNCIA DOS AUTORES
+================================================================================
+
+Declaramos que todos os autores listados no manuscrito:
+- Estão plenamente cientes do conteúdo do manuscrito
+- Concordam com a sua submissão à Revista Brasileira de Ciência do Solo
+- Contribuíram substancialmente para a concepção e/ou execução da pesquisa
+- Aprovaram a versão final do manuscrito
+- Assumem responsabilidade pública pelo conteúdo apresentado
+
+Todos os autores possuem registro ORCID, conforme exigido pela revista.
+
+================================================================================
+4. DECLARAÇÃO DE CONFLITO DE INTERESSE
+================================================================================
+
+Declaramos que não há conflito de interesse de natureza financeira, pessoal ou 
+institucional que possa ter influenciado a produção deste manuscrito. 
+
+A pesquisa foi conduzida de forma independente e os resultados apresentados 
+refletem exclusivamente as observações e análises científicas realizadas pelos 
+autores.
+
+[OPCIONAL: Se houver financiamento]
+Esta pesquisa recebeu apoio financeiro de [AGÊNCIA/INSTITUIÇÃO], processo nº 
+[NÚMERO], o que não caracteriza conflito de interesse.
+
+================================================================================
+5. RELEVÂNCIA DO ARTIGO PARA A CIÊNCIA DO SOLO
+================================================================================
+
+5.1. PROBLEMA ABORDADO
+
+O sequestro de carbono no solo é reconhecido como uma das principais estratégias 
+para mitigação das mudanças climáticas, sendo fundamental para a sustentabilidade 
+dos sistemas agrícolas brasileiros. No entanto, a estimativa precisa do balanço 
+de carbono no solo (ΔSOC) permanece um desafio devido à:
+
+a) Complexidade dos processos biogeoquímicos envolvidos
+b) Alta variabilidade espacial e temporal dos estoques de carbono
+c) Dificuldade de integração de múltiplas fontes de dados
+d) Falta de quantificação adequada das incertezas nas estimativas
+
+Métodos tradicionais baseados em amostragem de campo são caros, demorados e 
+limitados espacialmente, dificultando o monitoramento em larga escala necessário 
+para programas de carbono e políticas públicas.
+
+5.2. HIPÓTESE CIENTÍFICA
+
+A integração de dados de sensoriamento remoto (Sentinel-2), bases globais de 
+solo (SoilGrids) e climatologia (TerraClimate) com modelos biogeoquímicos 
+validados (RothC/IPCC) permite estimar o balanço anual de carbono no solo em 
+diferentes biomas brasileiros com incerteza quantificável inferior a 30%, 
+fornecendo base científica para monitoramento de sequestro de carbono em escala 
+regional.
+
+5.3. OBJETIVO
+
+Desenvolver e validar uma metodologia integrada para estimativa de balanço de 
+carbono no solo que:
+- Utilize dados de acesso aberto e cobertura global
+- Implemente modelos biogeoquímicos cientificamente validados
+- Quantifique rigorosamente as incertezas através de simulação Monte Carlo
+- Seja aplicável a diferentes biomas e sistemas de uso da terra no Brasil
+
+5.4. GANHO DE CONHECIMENTO PARA A CIÊNCIA DO SOLO
+
+Este trabalho contribui significativamente para a Ciência do Solo ao:
+
+a) COMPREENSÃO DE PROCESSOS:
+   - Quantificar a influência da textura do solo (fração de argila) na 
+     estabilização de carbono em diferentes biomas brasileiros
+   - Avaliar o efeito combinado de temperatura e precipitação nas taxas de 
+     decomposição da matéria orgânica
+   - Identificar os principais fatores controladores do balanço de carbono 
+     em diferentes condições edafoclimáticas
+
+b) METODOLOGIA CIENTÍFICA:
+   - Validar a aplicabilidade de modelos simplificados (RothC/IPCC) para 
+     estimativas regionais de carbono
+   - Estabelecer protocolo robusto de propagação de incertezas em estimativas 
+     de carbono do solo
+   - Demonstrar a viabilidade de integração de múltiplas fontes de dados 
+     remotos para estudos pedológicos
+
+c) APLICAÇÃO PRÁTICA:
+   - Fornecer base científica para programas de pagamento por serviços 
+     ambientais relacionados ao carbono do solo
+   - Possibilitar monitoramento de projetos de sequestro de carbono em 
+     diferentes regiões do Brasil
+   - Contribuir para inventários nacionais de gases de efeito estufa no 
+     setor agrícola
+
+d) INOVAÇÃO:
+   - Primeira aplicação sistemática de quantificação de incertezas via Monte 
+     Carlo para balanço de carbono usando dados Sentinel-2 em biomas brasileiros
+   - Validação cruzada entre diferentes fontes de dados globais (Sentinel-2, 
+     SoilGrids, TerraClimate) para condições tropicais e subtropicais
+   - Estabelecimento de intervalos de confiança específicos para diferentes 
+     classes de solo e condições climáticas
+
+5.5. DIFERENCIAL EM RELAÇÃO À LITERATURA EXISTENTE
+
+Enquanto estudos anteriores focaram em:
+- Estimativas pontuais sem quantificação de incertezas
+- Modelos complexos de difícil aplicação regional
+- Dados de campo limitados espacialmente
+
+Este trabalho inova ao:
+- Integrar automaticamente múltiplas fontes de dados de acesso aberto
+- Quantificar rigorosamente incertezas através de 10.000 simulações Monte Carlo
+- Validar a metodologia em cinco biomas brasileiros distintos
+- Fornecer intervalos de confiança específicos para diferentes condições
+
+5.6. IMPACTO ESPERADO
+
+Este manuscrito tem potencial para:
+- Estabelecer metodologia padrão para estimativas regionais de carbono do solo
+- Subsidiar políticas públicas de mitigação climática no setor agrícola
+- Facilitar a participação de produtores rurais em mercados de carbono
+- Estimular pesquisas sobre dinâmica de carbono em solos tropicais
+
+================================================================================
+6. CATEGORIA DO MANUSCRITO
+================================================================================
+
+Artigo Científico
+
+O manuscrito apresenta hipótese científica original testada através de 
+metodologia rigorosa, com adequado planejamento estatístico (Monte Carlo com 
+10.000 iterações) e discussão fundamentada em literatura científica de 
+qualidade.
+
+================================================================================
+7. INFORMAÇÕES ADICIONAIS
+================================================================================
+
+Número de palavras (resumo): [INSERIR - máximo 400]
+Número de palavras (texto principal): [INSERIR]
+Número de tabelas: [INSERIR - recomendado máximo 4]
+Número de figuras: [INSERIR - recomendado máximo 4]
+Material suplementar: [SIM/NÃO]
+
+Sugestões de revisores (opcional):
+[INSERIR SE DESEJAR]
+
+Revisores a evitar (opcional):
+[INSERIR SE APLICÁVEL]
+
+================================================================================
+8. DADOS DE PESQUISA
+================================================================================
+
+[Escolher uma opção:]
+
+( ) Os dados estão disponíveis em [REPOSITÓRIO] com DOI: [INSERIR]
+( ) Os dados serão fornecidos mediante solicitação
+( ) Todos os dados foram gerados ou analisados neste estudo
+( ) Não se aplica
+
+================================================================================
+
+Agradecemos antecipadamente a atenção dispensada e colocamo-nos à disposição 
+para quaisquer esclarecimentos adicionais.
+
+Atenciosamente,
+
+_________________________________
+[Nome do Autor Correspondente]
+[Título/Posição]
+[Instituição]
+[Email]
+[Telefone com DDD]
+[ORCID: https://orcid.org/XXXX-XXXX-XXXX-XXXX]
+
+Data: ___/___/______
+
+================================================================================
+CHECKLIST ANTES DA SUBMISSÃO
+================================================================================
+
+[ ] Título em português e inglês
+[ ] Todos os 5 itens obrigatórios incluídos
+[ ] Relevância do artigo bem argumentada (item 5)
+[ ] Ganho de conhecimento para Ciência do Solo claramente exposto
+[ ] Hipótese explícita mencionada
+[ ] Categoria do manuscrito definida
+[ ] Dados do autor correspondente completos
+[ ] ORCID informado
+
+================================================================================
+FIM DA CARTA DE APRESENTAÇÃO
+================================================================================
+

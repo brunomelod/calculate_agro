@@ -1,0 +1,393 @@
+================================================================================
+TEMPLATES PARA TABELAS E FIGURAS
+Revista Brasileira de Ciência do Solo (RBCS)
+================================================================================
+
+[INSTRUÇÕES GERAIS]
+- Máximo recomendado: 4 tabelas + 4 figuras
+- Tabelas e figuras devem ser inseridas no final do manuscrito principal
+- Devem ser autoexplicativas (compreensíveis sem recorrer ao texto)
+- Numeração sequencial com algarismos arábicos
+- Título acima (tabelas) ou abaixo (figuras)
+
+================================================================================
+TABELAS
+================================================================================
+
+INSTRUÇÕES PARA TABELAS:
+- Criar usando ferramenta de tabela do Word/Excel (NÃO como imagem)
+- Título acima da tabela
+- Linhas horizontais apenas no topo e base
+- NÃO usar linhas verticais
+- Notas explicativas abaixo da tabela (numeradas com sobrescrito)
+- Formato retrato
+- Ajustar ao tamanho da página
+
+================================================================================
+TABELA 1
+================================================================================
+
+Tabela 1. Caracterização edafoclimática das áreas de estudo nos cinco biomas 
+brasileiros
+
+Bioma        Localização    Altitude  Clima(1)  Temp.(2)  Precip.(3)  Solo(4)
+             (Lat, Long)    (m)                 (°C)      (mm)
+
+Cerrado      [XX]°S         [XXX]     Aw        [XX]      [XXXX]      [CLASSE]
+             [XX]°W                                                    ([WRB])
+
+Mata         [XX]°S         [XXX]     Cfa       [XX]      [XXXX]      [CLASSE]
+Atlântica    [XX]°W                                                    ([WRB])
+
+Pampa        [XX]°S         [XXX]     Cfa       [XX]      [XXXX]      [CLASSE]
+             [XX]°W                                                    ([WRB])
+
+Amazônia     [XX]°S         [XXX]     Af        [XX]      [XXXX]      [CLASSE]
+             [XX]°W                                                    ([WRB])
+
+Caatinga     [XX]°S         [XXX]     BSh       [XX]      [XXXX]      [CLASSE]
+             [XX]°W                                                    ([WRB])
+
+(1) Classificação climática de Köppen. Aw: tropical com estação seca; Cfa: 
+subtropical úmido; Af: tropical úmido; BSh: semiárido quente.
+(2) Temperatura média anual.
+(3) Precipitação média anual.
+(4) Classificação segundo Sistema Brasileiro de Classificação de Solos (SiBCS, 
+2018) com equivalência World Reference Base (WRB) entre parênteses.
+
+================================================================================
+TABELA 2
+================================================================================
+
+Tabela 2. Valores médios das variáveis de entrada utilizadas no modelo de 
+balanço de carbono no solo para os cinco biomas brasileiros
+
+Bioma         NDVI(1)    Argila(2)   Temperatura(3)   Precipitação(4)
+              (0-1)      (%)         (°C)             (mm)
+
+Cerrado       [X.XX]     [XX]        [XX.X]           [XXXX]
+              ±[X.XX]    ±[X]        ±[X.X]           ±[XXX]
+
+Mata          [X.XX]     [XX]        [XX.X]           [XXXX]
+Atlântica     ±[X.XX]    ±[X]        ±[X.X]           ±[XXX]
+
+Pampa         [X.XX]     [XX]        [XX.X]           [XXXX]
+              ±[X.XX]    ±[X]        ±[X.X]           ±[XXX]
+
+Amazônia      [X.XX]     [XX]        [XX.X]           [XXXX]
+              ±[X.XX]    ±[X]        ±[X.X]           ±[XXX]
+
+Caatinga      [X.XX]     [XX]        [XX.X]           [XXXX]
+              ±[X.XX]    ±[X]        ±[X.X]           ±[XXX]
+
+(1) Normalized Difference Vegetation Index médio para o período de estudo 
+(Sentinel-2). Valores ± desvio padrão temporal.
+(2) Fração de argila na camada 0-5 cm (SoilGrids 250m). Valores ± incerteza 
+estimada.
+(3) Temperatura média anual (TerraClimate). Valores ± desvio padrão.
+(4) Precipitação anual total (TerraClimate). Valores ± desvio padrão.
+
+================================================================================
+TABELA 3
+================================================================================
+
+Tabela 3. Componentes do balanço de carbono no solo e resultados finais para 
+os cinco biomas brasileiros
+
+Bioma      Biomassa  C_input  C_stab  C_loss  ΔSOC      CO2e       Incert.
+           (t ha-1)  (tC ha-1 (tC ha-1 (tC ha-1 (tC ha-1  (tCO2     (%)
+                     ano-1)   ano-1)  ano-1)  ano-1)    ha-1 ano-1)
+
+Cerrado    [X.XX]    [X.XX]   [X.XX]  [X.XX]  [X.XX]    [X.XX]     [XX]
+           ([X.XX-   ([X.XX-  ([X.XX- ([X.XX- ([X.XX-   ([X.XX-
+           X.XX])    X.XX])   X.XX])  X.XX])  X.XX])a   X.XX])
+
+Mata       [X.XX]    [X.XX]   [X.XX]  [X.XX]  [X.XX]    [X.XX]     [XX]
+Atlântica  ([X.XX-   ([X.XX-  ([X.XX- ([X.XX- ([X.XX-   ([X.XX-
+           X.XX])    X.XX])   X.XX])  X.XX])  X.XX])b   X.XX])
+
+Pampa      [X.XX]    [X.XX]   [X.XX]  [X.XX]  [X.XX]    [X.XX]     [XX]
+           ([X.XX-   ([X.XX-  ([X.XX- ([X.XX- ([X.XX-   ([X.XX-
+           X.XX])    X.XX])   X.XX])  X.XX])  X.XX])c   X.XX])
+
+Amazônia   [X.XX]    [X.XX]   [X.XX]  [X.XX]  [X.XX]    [X.XX]     [XX]
+           ([X.XX-   ([X.XX-  ([X.XX- ([X.XX- ([X.XX-   ([X.XX-
+           X.XX])    X.XX])   X.XX])  X.XX])  X.XX])b   X.XX])
+
+Caatinga   [X.XX]    [X.XX]   [X.XX]  [X.XX]  [X.XX]    [X.XX]     [XX]
+           ([X.XX-   ([X.XX-  ([X.XX- ([X.XX- ([X.XX-   ([X.XX-
+           X.XX])    X.XX])   X.XX])  X.XX])  X.XX])d   X.XX])
+
+Biomassa: biomassa aérea estimada; C_input: entrada anual de carbono; C_stab: 
+carbono estabilizado no solo; C_loss: perdas por decomposição; ΔSOC: balanço 
+líquido de carbono no solo; CO2e: equivalente de CO2; Incert.: incerteza 
+relativa do ΔSOC. Valores entre parênteses representam intervalos de confiança 
+de 95% obtidos por simulação Monte Carlo (10.000 iterações). Letras diferentes 
+na coluna ΔSOC indicam diferença significativa pelo teste de Tukey (p < 0,05).
+
+================================================================================
+TABELA 4
+================================================================================
+
+Tabela 4. Análise de sensibilidade: coeficientes de correlação de Spearman 
+entre parâmetros de entrada e balanço de carbono no solo (ΔSOC) e contribuição 
+para a variância total
+
+Parâmetro              Correlação(1)    p-valor    Contribuição(2)
+                       (ρ)                         (%)
+
+NDVI                   [X.XX]           <0,001     [XX-XX]
+Fração de argila       [X.XX]           <0,001     [XX-XX]
+Temperatura            [-X.XX]          <0,001     [X-XX]
+Precipitação           [X.XX]           [X.XXX]    [X-XX]
+Modelo biomassa        [X.XX]           <0,001     [XX-XX]
+Modelo estabilização   [X.XX]           <0,001     [X-XX]
+Modelo decomposição    [-X.XX]          <0,001     [XX-XX]
+
+(1) Coeficiente de correlação de Spearman calculado a partir de 10.000 
+iterações Monte Carlo.
+(2) Contribuição percentual para a variância total do ΔSOC, calculada por 
+análise de variância (ANOVA) dos resultados da simulação.
+
+================================================================================
+FIGURAS
+================================================================================
+
+INSTRUÇÕES PARA FIGURAS:
+- Formato retrato
+- Título abaixo da figura
+- Identificar subfiguras com (a), (b), (c) no canto superior esquerdo
+- Máximo 4 gráficos por figura
+- Submissão: EPS, TIFF ou PDF
+- Após aprovação: formato editável (projeto do software)
+- Fotografias: TIF com mínimo 500 dpi
+- NÃO inserir como imagem (manter editável)
+
+================================================================================
+FIGURA 1
+================================================================================
+
+[DESCRIÇÃO: Mapa das áreas de estudo]
+
+Figura 1. Localização das cinco áreas de estudo nos principais biomas 
+brasileiros: (a) Cerrado (Goiás), (b) Mata Atlântica (São Paulo), (c) Pampa 
+(Rio Grande do Sul), (d) Amazônia (Pará) e (e) Caatinga (Bahia). Os pontos 
+indicam as coordenadas centrais de cada área. Mapa base: limites dos biomas 
+segundo IBGE.
+
+[ELEMENTOS A INCLUIR NO MAPA:]
+- Mapa do Brasil com limites dos biomas
+- Pontos marcando as 5 áreas de estudo
+- Legenda com cores dos biomas
+- Escala gráfica
+- Norte geográfico
+- Coordenadas ou grade de referência
+
+[SOFTWARE SUGERIDO: QGIS, ArcGIS, R (ggplot2 + sf)]
+
+================================================================================
+FIGURA 2
+================================================================================
+
+[DESCRIÇÃO: Séries temporais de NDVI]
+
+Figura 2. Séries temporais de NDVI (Normalized Difference Vegetation Index) 
+obtidas de imagens Sentinel-2 para os cinco biomas estudados durante o período 
+de [DATA INICIAL] a [DATA FINAL]: (a) Cerrado, (b) Mata Atlântica, (c) Pampa, 
+(d) Amazônia e (e) Caatinga. Pontos representam valores médios espaciais para 
+cada data de imageamento. Linha sólida representa a média temporal. Área 
+sombreada representa o intervalo de confiança de 95%.
+
+[ELEMENTOS DO GRÁFICO:]
+- Eixo X: Data (mês/ano)
+- Eixo Y: NDVI (0 a 1)
+- Pontos: valores individuais
+- Linha horizontal: média temporal
+- Área sombreada: IC 95%
+- 5 painéis (um por bioma)
+
+[SOFTWARE SUGERIDO: R (ggplot2), Python (matplotlib/seaborn), Origin]
+
+================================================================================
+FIGURA 3
+================================================================================
+
+[DESCRIÇÃO: Balanço de carbono com intervalos de confiança]
+
+Figura 3. Balanço anual de carbono no solo (ΔSOC) nos cinco biomas brasileiros 
+estudados. Barras representam valores médios obtidos por simulação Monte Carlo 
+(10.000 iterações). Barras de erro representam intervalos de confiança de 95%. 
+Letras diferentes indicam diferença significativa pelo teste de Tukey 
+(p < 0,05). Valores positivos indicam sequestro líquido de carbono (solo como 
+sumidouro); valores negativos indicam perda líquida (solo como fonte).
+
+[ELEMENTOS DO GRÁFICO:]
+- Eixo X: Biomas (Cerrado, Mata Atlântica, Pampa, Amazônia, Caatinga)
+- Eixo Y: ΔSOC (tC ha-1 ano-1)
+- Barras: altura = média
+- Barras de erro: IC 95%
+- Letras acima das barras: grupos estatísticos
+- Linha horizontal em y=0 (referência)
+- Cores diferentes por bioma (opcional)
+
+[SOFTWARE SUGERIDO: R (ggplot2), Python (matplotlib/seaborn), GraphPad Prism]
+
+================================================================================
+FIGURA 4
+================================================================================
+
+[DESCRIÇÃO: Tornado plot - análise de sensibilidade]
+
+Figura 4. Análise de sensibilidade do modelo de balanço de carbono no solo 
+(tornado plot). Barras horizontais representam o intervalo de variação do ΔSOC 
+(percentis 5 e 95) quando cada parâmetro varia dentro de sua faixa de 
+incerteza, mantendo os demais constantes. Parâmetros ordenados por magnitude 
+do efeito (maior no topo). Resultados baseados em simulação Monte Carlo com 
+10.000 iterações.
+
+[ELEMENTOS DO GRÁFICO:]
+- Eixo X: ΔSOC (tC ha-1 ano-1)
+- Eixo Y: Parâmetros (ordenados por influência)
+- Barras horizontais: extensão do efeito
+- Linha vertical: valor de referência (média)
+- Cores: azul (efeito positivo), vermelho (efeito negativo)
+
+Parâmetros a incluir (ordem sugerida):
+1. NDVI
+2. Modelo biomassa
+3. Fração de argila
+4. Modelo decomposição
+5. Temperatura
+6. Modelo estabilização
+7. Precipitação
+
+[SOFTWARE SUGERIDO: R (ggplot2), Python (matplotlib), Excel]
+
+================================================================================
+FIGURAS ALTERNATIVAS/ADICIONAIS (OPCIONAL)
+================================================================================
+
+FIGURA ALTERNATIVA A: Componentes do balanço
+Gráfico de barras empilhadas mostrando entrada de carbono, estabilização e 
+perdas para cada bioma.
+
+FIGURA ALTERNATIVA B: Relação NDVI vs ΔSOC
+Gráfico de dispersão com linha de regressão mostrando a relação entre NDVI e 
+balanço de carbono.
+
+FIGURA ALTERNATIVA C: Efeito da argila
+Gráfico mostrando a relação entre fração de argila e taxa de estabilização de 
+carbono.
+
+FIGURA ALTERNATIVA D: Efeito climático
+Gráfico 3D ou mapa de calor mostrando o efeito combinado de temperatura e 
+precipitação na decomposição.
+
+================================================================================
+MATERIAL SUPLEMENTAR (OPCIONAL)
+================================================================================
+
+TABELA SUPLEMENTAR S1
+Dados brutos de NDVI para todas as datas de imageamento em cada área de estudo.
+
+TABELA SUPLEMENTAR S2
+Resultados completos das 10.000 iterações Monte Carlo (estatísticas descritivas).
+
+TABELA SUPLEMENTAR S3
+Matriz de correlação entre todos os parâmetros de entrada e saída.
+
+FIGURA SUPLEMENTAR S1
+Histogramas das distribuições de ΔSOC obtidas por Monte Carlo para cada bioma.
+
+FIGURA SUPLEMENTAR S2
+Gráficos de dispersão mostrando relações entre todas as variáveis preditoras.
+
+FIGURA SUPLEMENTAR S3
+Mapas de cobertura de nuvens nas imagens Sentinel-2 utilizadas.
+
+CÓDIGO SUPLEMENTAR
+Script Python/R completo para reprodução de todas as análises.
+
+================================================================================
+CHECKLIST PARA TABELAS E FIGURAS
+================================================================================
+
+TABELAS:
+[ ] Máximo 4 tabelas (recomendado)
+[ ] Título acima da tabela
+[ ] Autoexplicativas
+[ ] Criadas com ferramenta de tabela (não imagem)
+[ ] Apenas linhas horizontais (topo e base)
+[ ] Sem linhas verticais
+[ ] Notas explicativas numeradas abaixo
+[ ] Formato retrato
+[ ] Unidades claramente indicadas
+[ ] Citadas no texto
+
+FIGURAS:
+[ ] Máximo 4 figuras (recomendado)
+[ ] Título abaixo da figura
+[ ] Autoexplicativas
+[ ] Subfiguras identificadas (a, b, c...)
+[ ] Alta qualidade (mínimo 300 dpi)
+[ ] Formato editável disponível
+[ ] Eixos com rótulos e unidades
+[ ] Legenda clara
+[ ] Formato retrato
+[ ] Citadas no texto
+
+GERAL:
+[ ] Numeração sequencial
+[ ] Todas citadas no texto
+[ ] Não repetem informações entre si
+[ ] Não repetem informações do texto
+[ ] Contribuem para compreensão do trabalho
+
+================================================================================
+SOFTWARES RECOMENDADOS
+================================================================================
+
+GRÁFICOS ESTATÍSTICOS:
+- R + ggplot2 (recomendado para publicação científica)
+- Python + matplotlib/seaborn
+- GraphPad Prism
+- Origin
+- SigmaPlot
+
+MAPAS:
+- QGIS (gratuito, open source)
+- ArcGIS
+- R + sf + ggplot2
+- Python + geopandas + matplotlib
+
+TABELAS:
+- Microsoft Word (tabelas simples)
+- Microsoft Excel (tabelas com cálculos)
+- LaTeX (tabelas complexas)
+
+EDIÇÃO DE IMAGENS:
+- Adobe Illustrator (vetorial)
+- Inkscape (vetorial, gratuito)
+- GIMP (raster, gratuito)
+- Adobe Photoshop (raster)
+
+================================================================================
+FORMATAÇÃO FINAL
+================================================================================
+
+ANTES DA SUBMISSÃO:
+- Exportar figuras em EPS, TIFF ou PDF (alta resolução)
+- Verificar que todas as fontes são legíveis
+- Garantir que cores são distinguíveis em escala de cinza
+- Verificar tamanho das fontes (mínimo 8pt)
+- Salvar versões editáveis (projeto do software)
+
+APÓS ACEITAÇÃO:
+- Fornecer figuras em formato editável
+- Fornecer tabelas em formato editável
+- Se necessário, contratar vetorização profissional
+
+================================================================================
+FIM DOS TEMPLATES
+================================================================================
+
