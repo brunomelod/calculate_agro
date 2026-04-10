@@ -24,10 +24,45 @@
                         <span id="areaDisplay">Área: 0.0000 ha</span>
                     </div>
                 </div>
+
+                <div id="tileResultsPanel" class="tile-panel hidden">
+                    <div class="tile-panel-header">
+                        <div>
+                            <strong>🧩 Resultados por Tile</strong>
+                            <div class="tile-panel-subtitle">Aparece no modo <strong>Tiles</strong>. Clique em um tile no mapa para destacar aqui.</div>
+                        </div>
+                        <div class="tile-panel-actions">
+                            <button type="button" id="toggleTileDetailsBtn" class="btn btn-secondary">Detalhes</button>
+                        </div>
+                    </div>
+                    <div id="tileResultsContent" class="tile-panel-content"></div>
+                </div>
             </div>
 
             <div class="form-container">
                 <form id="carbonForm">
+                    <div class="form-group">
+                        <label>Modo de Análise:</label>
+                        <div class="segmented" role="group" aria-label="Modo de análise">
+                            <label class="segmented-option">
+                                <input type="radio" name="analysisMode" value="center" checked>
+                                <span>Rápido (Centro)</span>
+                            </label>
+                            <label class="segmented-option">
+                                <input type="radio" name="analysisMode" value="tiles">
+                                <span>Robusto (Tiles)</span>
+                            </label>
+                        </div>
+                        <small class="help-text">
+                            Tiles calcula vários pontos dentro do polígono e gera mapa + média (mais representativo para áreas grandes).
+                        </small>
+                    </div>
+
+                    <div class="form-group" id="tilesOptions" style="display:none;">
+                        <label>Número máximo de tiles (1–49):</label>
+                        <input type="number" id="maxTiles" min="1" max="49" step="1" value="25">
+                    </div>
+
                     <div class="form-group">
                         <label>Ou informe coordenadas diretamente:</label>
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
@@ -57,6 +92,24 @@
                     <div class="form-group">
                         <label>Data Final:</label>
                         <input type="date" id="endDate" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Cultura:</label>
+                        <select id="cropType" required>
+                            <option value="generic" selected>Genérico (padrão)</option>
+                            <option value="soybean">Soja</option>
+                            <option value="corn">Milho</option>
+                            <option value="sugarcane">Cana-de-açúcar</option>
+                            <option value="coffee">Café</option>
+                            <option value="cotton">Algodão</option>
+                            <option value="rice">Arroz</option>
+                            <option value="beans">Feijão</option>
+                            <option value="wheat">Trigo</option>
+                            <option value="sorghum">Sorgo</option>
+                            <option value="cassava">Mandioca</option>
+                            <option value="pasture">Pastagem</option>
+                        </select>
                     </div>
 
                     <div class="form-group">

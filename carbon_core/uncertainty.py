@@ -23,6 +23,7 @@ def monte_carlo_carbon_balance(
     clay_fraction: float,
     temperature: float,
     precipitation: float,
+    crop_type: str = "generic",
     n_simulations: int = 10000,
     random_seed: int = None
 ) -> Dict[str, float]:
@@ -79,7 +80,7 @@ def monte_carlo_carbon_balance(
         )
         precip_sim = max(0, precip_sim)
         
-        biomass_sim = ndvi_to_biomass(ndvi_sim)
+        biomass_sim = ndvi_to_biomass(ndvi_sim, crop_type=crop_type)
         carbon_input_sim = biomass_sim * FC
         f_stab_sim = stabilization_factor(clay_sim)
         stabilized_c_sim = carbon_input_sim * f_stab_sim

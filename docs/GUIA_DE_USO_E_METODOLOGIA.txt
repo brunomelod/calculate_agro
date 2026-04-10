@@ -1,0 +1,202 @@
+================================================================================
+GUIA DE USO E METODOLOGIA - CARBON BALANCE CALCULATOR (PT-BR)
+================================================================================
+
+OBJETIVO DO SISTEMA
+================================================================================
+
+Este sistema estima um indicador anual (por hectare) de:
+
+- ΔSOC (tC/ha/ano): balanço líquido estimado de carbono no solo (entrada - perdas)
+- CO2e (tCO2e/ha/ano): conversão do ΔSOC para equivalente em CO2
+
+Ele foi desenhado para uso operacional/gestão (comparar áreas, acompanhar tendência, 
+priorizar manejo) usando dados de satélite + dados globais de solo/clima.
+
+IMPORTANTE: Por ser um modelo com dados remotos, ele não substitui análise 
+laboratorial de solo e não deve ser apresentado como "medição direta" de SOC nem 
+como MRV auditável para crédito sem validação adicional.
+
+
+O QUE VOCÊ PRECISA PARA USAR
+================================================================================
+
+1) CREDENCIAIS DO SENTINEL HUB (obrigatório)
+---------------------------------------------
+Crie um arquivo .env no projeto com:
+- SENTINEL_HUB_CLIENT_ID
+- SENTINEL_HUB_CLIENT_SECRET
+
+2) GOOGLE EARTH ENGINE (automático)
+------------------------------------
+O sistema inicializa o GEE via Service Account (arquivo JSON já presente no 
+projeto) para buscar dados de solo e clima.
+
+
+COMO USAR (INTERFACE WEB)
+================================================================================
+
+1) INICIAR O SERVIDOR
+----------------------
+Por padrão o servidor roda sem hot-reload (mais robusto em ambientes como iCloud).
+
+cd "/Users/atomlab-mac01/Library/Mobile Documents/com~apple~CloudDocs/project-agro"
+PORT=8000 /usr/bin/python3 run_server.py
+
+Para ativar hot-reload (se seu ambiente suportar): UVICORN_RELOAD=1
+
+2) ABRIR NO NAVEGADOR
+---------------------
+Use http://localhost:8000 (ou a porta que você configurou em PORT).
+
+3) DEFINIR ÁREA E PARÂMETROS
+-----------------------------
+- Desenhe um polígono no mapa OU use "Usar Coordenadas"
+- Selecione:
+  * Período (Data Inicial/Final)
+  * Cultura (parametriza NDVI -> biomassa)
+  * Modo de Análise (Centro vs Tiles)
+
+
+MODOS DE ANÁLISE: RÁPIDO (CENTRO) VS ROBUSTO (TILES)
+================================================================================
+
+RÁPIDO (CENTRO)
+---------------
+- Usa um único ponto (centroide do polígono)
+- Calcula NDVI em um buffer quadrado ao redor do centro
+- Busca solo/clima no ponto do centro
+- Vantagens: mais rápido e barato
+- Limitação: em áreas grandes, o centro pode não representar toda a área
+
+Quando usar:
+- Talhões pequenos
+- Testes rápidos
+- Comparação "aproximada" de regiões
+
+ROBUSTO (TILES)
+---------------
+- Gera um grid de tiles dentro do polígono (até max_tiles)
+- Para cada tile:
+  * Calcula NDVI (buffer do tile)
+  * Busca solo/clima para o centro do tile
+  * Calcula métricas completas do balanço
+- Retorna:
+  * Mapa (tiles desenhados no mapa)
+  * Média agregada (summary)
+  * Lista de tiles (tiles[]) com resultados por tile
+
+Vantagens:
+- Mais representativo para áreas médias/grandes
+- Permite ver variação espacial (onde sequestra mais/menos)
+
+Limitações:
+- Mais tempo de processamento (várias chamadas)
+- Ainda é uma amostragem (não é "pixel a pixel" do polígono real)
+
+
+FONTES DE DADOS (O QUE ENTRA NO CÁLCULO)
+================================================================================
+
+1) SATÉLITE: SENTINEL-2 (NDVI)
+-------------------------------
+Fonte: Sentinel-2 L2A via Sentinel Hub Process API
+Métrica derivada: NDVI
+O sistema calcula um NDVI médio a partir dos pixels válidos no período e 
+converte para biomassa.
+
+Por que NDVI?
+NDVI é um proxy de vigor/cobertura vegetal. Em modelos operacionais, isso é 
+usado como sinal indireto de:
+- Produção de biomassa
+- Entrada potencial de carbono (resíduos/raízes)
+
+2) SOLO: SOILGRIDS (ARGILA)
+----------------------------
+Fonte: SoilGrids via Google Earth Engine (camada de argila)
+Usado para estimar um fator de estabilização do carbono no solo (solos mais 
+argilosos tendem a estabilizar mais carbono).
+
+3) CLIMA: TERRACLIMATE
+----------------------
+Fonte: TerraClimate via Google Earth Engine
+Variáveis usadas:
+- Temperatura (a partir de tmmx e tmmn)
+- Precipitação (a partir de pr)
+Usado para estimar perdas por decomposição (mais quente/úmido tende a acelerar 
+decomposição).
+
+
+COMO O SISTEMA CALCULA AS MÉTRICAS (METODOLOGIA SIMPLIFICADA)
+================================================================================
+
+O cálculo é por hectare e segue estes passos:
+
+1) NDVI -> BIOMASSA (t/ha)
+---------------------------
+O NDVI médio do período é convertido em biomassa aérea estimada com um modelo 
+heurístico parametrizado por cultura.
+
+2) BIOMASSA -> ENTRADA DE CARBONO (tC/ha)
+------------------------------------------
+Entrada de carbono = biomassa × FC (constante de fração de carbono)
+
+3) ESTABILIZAÇÃO NO SOLO (tC/ha)
+---------------------------------
+Carbono estabilizado = entrada × fator de estabilização (função do teor de argila)
+
+4) PERDAS POR DECOMPOSIÇÃO (tC/ha)
+-----------------------------------
+Perdas = estabilizado × taxa base × fator de temperatura × fator de umidade 
+(precipitação)
+
+5) BALANÇO LÍQUIDO
+------------------
+- ΔSOC = estabilizado - perdas
+- CO2e = ΔSOC × CO2_EQ
+
+
+O QUE O SISTEMA DEVOLVE (API)
+================================================================================
+
+Endpoint principal:
+- POST /api/calculate
+
+Campos principais enviados:
+- coordinates: lista de {lat, lon} (polígono)
+- start_date, end_date: YYYY-MM-DD
+- crop_type: "soybean" | "corn" | ... | "pasture" | "generic"
+- analysis_mode: "center" ou "tiles"
+- max_tiles: inteiro (1-49) - usado somente em tiles
+
+RESPOSTA NO MODO CENTRO
+------------------------
+Retorna as métricas (biomassa, entradas, perdas, ΔSOC, CO2e), metadados e 
+incerteza Monte Carlo.
+
+RESPOSTA NO MODO TILES
+-----------------------
+Retorna:
+- summary: médias agregadas por tile (ΔSOC, CO2e, biomassa...)
+- tiles[]: cada tile com:
+  * bbox, center
+  * status: ok|error
+  * result completo (quando ok)
+
+
+BOAS PRÁTICAS DE USO (RECOMENDADO)
+================================================================================
+
+- Para áreas grandes, prefira Tiles
+- Se houver muitos tiles com erro (nuvem/no-data), tente:
+  * Ajustar período
+  * Ajustar cobertura máxima de nuvens
+  * Reduzir área/tamanho do tile (menor max_tiles pode reduzir custo, não 
+    melhora nuvem)
+- Use o sistema como tendência/indicador e compare:
+  * Ano a ano
+  * Talhões entre si
+
+================================================================================
+FIM DO GUIA
+================================================================================

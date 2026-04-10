@@ -11,7 +11,8 @@ def calculate_annual_carbon_balance(
     ndvi_mean: float,
     clay_fraction: float,
     temperature: float,
-    precipitation: float
+    precipitation: float,
+    crop_type: str = "generic"
 ) -> dict:
     """
     Calcula o balanço anual de carbono no solo (ΔSOC).
@@ -22,7 +23,7 @@ def calculate_annual_carbon_balance(
     """
 
     # 1. Biomassa aérea
-    biomass = ndvi_to_biomass(ndvi_mean)
+    biomass = ndvi_to_biomass(ndvi_mean, crop_type=crop_type)
 
     # 2. Entrada de carbono
     carbon_input = biomass * FC
@@ -59,6 +60,7 @@ def calculate_annual_carbon_balance_from_location(
     end_date: str,
     client_id: str,
     client_secret: str,
+    crop_type: str = "generic",
     clay_fraction: Optional[float] = None,
     temperature: Optional[float] = None,
     precipitation: Optional[float] = None,
@@ -116,7 +118,8 @@ def calculate_annual_carbon_balance_from_location(
         ndvi_mean=ndvi_data["ndvi_mean"],
         clay_fraction=clay_fraction,
         temperature=temperature,
-        precipitation=precipitation
+        precipitation=precipitation,
+        crop_type=crop_type
     )
     
     uncertainty_result = monte_carlo_carbon_balance(
@@ -124,6 +127,7 @@ def calculate_annual_carbon_balance_from_location(
         clay_fraction=clay_fraction,
         temperature=temperature,
         precipitation=precipitation,
+        crop_type=crop_type,
         n_simulations=10000
     )
     
@@ -136,5 +140,6 @@ def calculate_annual_carbon_balance_from_location(
     result["clay_fraction_used"] = clay_fraction
     result["temperature_used"] = temperature
     result["precipitation_used"] = precipitation
+    result["crop_type_used"] = crop_type
     
     return result

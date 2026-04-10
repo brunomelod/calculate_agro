@@ -48,14 +48,14 @@ class SentinelHubClient:
         //VERSION=3
         function setup() {
             return {
-                input: ["B04", "B08"],
-                output: { bands: 1, sampleType: SampleType.FLOAT32 }
+                input: ["B04", "B08", "dataMask"],
+                output: { bands: 2, sampleType: SampleType.FLOAT32 }
             };
         }
         
         function evaluatePixel(sample) {
             let ndvi = (sample.B08 - sample.B04) / (sample.B08 + sample.B04);
-            return [ndvi];
+            return [ndvi, sample.dataMask];
         }
         """
     
@@ -113,7 +113,8 @@ class SentinelHubClient:
                             "from": f"{start_date}T00:00:00Z",
                             "to": f"{end_date}T23:59:59Z"
                         },
-                        "maxCloudCoverage": max_cloud_coverage
+                        "maxCloudCoverage": max_cloud_coverage,
+                        "mosaickingOrder": "leastCC"
                     }
                 }]
             },
@@ -173,15 +174,26 @@ class SentinelHubClient:
         with MemoryFile(tiff_data) as memfile:
             with memfile.open() as dataset:
                 ndvi_array = dataset.read(1)
-                valid_mask = np.isfinite(ndvi_array) & (ndvi_array >= -1) & (ndvi_array <= 1)
+                # Band 2 pode não existir dependendo do servidor/format; trate como "tudo válido"
+                if dataset.count >= 2:
+                    data_mask = dataset.read(2)
+                    data_mask = (data_mask == 1)
+                else:
+                    data_mask = np.ones_like(ndvi_array, dtype=bool)
+
+                valid_mask = (
+                    data_mask
+                    & np.isfinite(ndvi_array)
+                    & (ndvi_array >= -1)
+                    & (ndvi_array <= 1)
+                )
                 valid_values = ndvi_array[valid_mask].flatten()
                 
                 if len(valid_values) == 0:
-                    return {
-                        "mean": 0.0,
-                        "values": [],
-                        "dates": []
-                    }
+                    raise Exception(
+                        "Sem pixels válidos de NDVI (dataMask=0). "
+                        "Reduza a área, ajuste o período ou aumente maxCloudCoverage."
+                    )
                 
                 mean_ndvi = float(np.mean(valid_values))
                 sample_values = valid_values[::max(1, len(valid_values) // 10)].tolist()

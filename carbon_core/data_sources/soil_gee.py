@@ -84,12 +84,20 @@ def get_clay_fraction(
         print(f"🔍 Valor bruto de argila do SoilGrids: {clay_value}")
         
         if clay_value is not None:
+            # SoilGrids geralmente entrega:
+            # - g/kg (0-1000): ex. 251 => 25.1% => 0.251
+            # - ou % (0-100): ex. 25.1 => 0.251
+            # - ou fração (0-1)
             if clay_value > 100:
-                clay_fraction = round(clay_value / 100.0, 3)
+                # assume g/kg
+                clay_fraction = clay_value / 1000.0
             elif clay_value > 1.0:
-                clay_fraction = round(clay_value / 100.0, 3)
+                # assume %
+                clay_fraction = clay_value / 100.0
             else:
-                clay_fraction = round(clay_value, 3)
+                clay_fraction = clay_value
+
+            clay_fraction = round(float(clay_fraction), 3)
             
             clay_fraction = max(0.0, min(1.0, clay_fraction))
             print(f"✅ Fração de argila calculada: {clay_fraction} ({clay_fraction*100:.1f}%)")

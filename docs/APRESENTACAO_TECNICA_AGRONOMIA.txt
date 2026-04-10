@@ -1,0 +1,295 @@
+================================================================================
+APRESENTAÇÃO TÉCNICA - SISTEMA DE ESTIMATIVA DE BALANÇO DE CARBONO NO SOLO
+================================================================================
+Para: Engenheira Agrônoma
+Data: 2026
+
+================================================================================
+1. OBJETIVO DO SISTEMA
+================================================================================
+
+O sistema estima o BALANÇO ANUAL DE CARBONO NO SOLO (ΔSOC) em tC/ha/ano, 
+utilizando dados de sensoriamento remoto (satélite) e dados globais de solo e 
+clima, sem necessidade de coleta de amostras de solo no campo.
+
+PRINCIPAIS MÉTRICAS DE SAÍDA:
+- ΔSOC (tC/ha/ano): Balanço líquido de carbono no solo (entrada - perdas)
+- CO2e (tCO2e/ha/ano): Equivalente em CO2 do sequestro/perda
+- Biomassa aérea estimada (t/ha)
+- Entrada de carbono (tC/ha)
+- Carbono estabilizado no solo (tC/ha)
+- Perdas por decomposição (tC/ha)
+- Incerteza (intervalos de confiança 95% via Monte Carlo)
+
+APLICAÇÕES PRÁTICAS:
+- Monitoramento de tendência de sequestro de carbono em áreas agrícolas
+- Comparação entre talhões/regiões
+- Acompanhamento ano a ano da mesma área
+- Priorização de áreas para melhorias de manejo
+- Indicador de saúde do solo (proxy indireto)
+
+IMPORTANTE - LIMITAÇÕES:
+Este sistema fornece ESTIMATIVAS baseadas em modelos e dados remotos. Não 
+substitui análise laboratorial de solo para:
+- Certificação/MRV de crédito de carbono (requer validação adicional)
+- Medição absoluta de estoque de carbono (SOC)
+- Diagnóstico preciso de fertilidade/química do solo
+
+
+================================================================================
+2. FUNCIONALIDADE DO SISTEMA
+================================================================================
+
+O sistema opera em dois modos de análise:
+
+MODO 1: RÁPIDO (CENTRO)
+-----------------------
+- Calcula usando um único ponto (centroide do polígono)
+- NDVI: buffer quadrado ao redor do centro
+- Solo/Clima: amostrados no ponto central
+- Uso: talhões pequenos, testes rápidos, comparações aproximadas
+- Tempo: ~10-30 segundos
+
+MODO 2: ROBUSTO (TILES)
+------------------------
+- Divide a área em grid de tiles (até 49 tiles)
+- Calcula métricas para cada tile individualmente
+- Agrega resultados por média ponderada
+- Gera mapa de variação espacial
+- Uso: áreas médias/grandes, análise detalhada, identificação de hotspots
+- Tempo: ~1-5 minutos (depende do número de tiles)
+
+INTERFACE:
+- Web interativa com mapa (Leaflet/OpenStreetMap)
+- Seleção de área por polígono ou coordenadas
+- Seleção de cultura (parametriza modelo de biomassa)
+- Visualização de resultados + mapa de tiles (quando aplicável)
+- Export de dados por tile (JSON)
+
+
+================================================================================
+3. FONTES DE DADOS E MÉTRICAS UTILIZADAS
+================================================================================
+
+3.1 SENSORIAMENTO REMOTO: SENTINEL-2 (NDVI)
+--------------------------------------------
+FONTE: Sentinel-2 L2A via Sentinel Hub Process API (ESA/Copernicus)
+RESOLUÇÃO ESPACIAL: 10 metros
+RESOLUÇÃO TEMPORAL: ~5 dias (revisita)
+MÉTRICA DERIVADA: NDVI (Normalized Difference Vegetation Index)
+
+NDVI = (NIR - Red) / (NIR + Red)
+- Valores: -1 a +1
+- Valores típicos agrícolas: 0.3 a 0.9
+
+POR QUE NDVI?
+NDVI é um indicador de vigor vegetal e cobertura. No contexto de carbono no 
+solo, ele serve como PROXY de:
+- Produção de biomassa aérea (folhas, caules)
+- Biomassa radicular (correlação indireta)
+- Entrada potencial de carbono via resíduos culturais e raízes
+
+PROCESSAMENTO:
+- Sistema busca imagens no período especificado
+- Filtra por cobertura de nuvens (< 20% padrão)
+- Calcula NDVI médio dos pixels válidos
+- Aplica máscara de dados (dataMask) para descartar pixels inválidos
+
+3.2 SOLO: SOILGRIDS (TEOR DE ARGILA)
+-------------------------------------
+FONTE: SoilGrids 250m via Google Earth Engine (ISRIC)
+RESOLUÇÃO ESPACIAL: 250 metros
+PROFUNDIDADE: 0-5 cm (padrão, configurável)
+MÉTRICA: Fração de argila (0-1, onde 0.35 = 35%)
+
+POR QUE ARGILA?
+O teor de argila influencia a CAPACIDADE DE ESTABILIZAÇÃO do carbono no solo:
+- Solos mais argilosos (> 40%): maior capacidade de estabilização (fator ~0.30)
+- Solos médios (20-40%): capacidade intermediária (fator ~0.25)
+- Solos arenosos (< 20%): menor capacidade (fator ~0.15)
+
+Baseado em modelos RothC/IPCC para fração humificada.
+
+3.3 CLIMA: TERRACLIMATE
+-----------------------
+FONTE: TerraClimate via Google Earth Engine (University of Idaho)
+RESOLUÇÃO ESPACIAL: ~4 km
+RESOLUÇÃO TEMPORAL: Mensal
+VARIÁVEIS UTILIZADAS:
+- Temperatura máxima mensal (tmmx)
+- Temperatura mínima mensal (tmmn)
+- Precipitação mensal (pr)
+
+POR QUE CLIMA?
+Temperatura e umidade controlam a TAXA DE DECOMPOSIÇÃO do carbono no solo:
+- Temperatura: efeito Q10 (dobra a cada 10°C de aumento)
+- Precipitação: afeta atividade microbiana e umidade do solo
+- Modelo simplificado: taxa base × fator_temp × fator_umidade
+
+LIMITAÇÃO TEMPORAL:
+TerraClimate tem defasagem de atualização (geralmente até 1-2 anos atrás).
+Para períodos muito recentes, o sistema usa o último ano disponível ou retorna 
+aviso.
+
+
+================================================================================
+4. METODOLOGIA DE CÁLCULO
+================================================================================
+
+O cálculo segue uma cadeia de modelos simplificados:
+
+PASSO 1: NDVI -> BIOMASSA AÉREA (t/ha)
+--------------------------------------
+Modelo heurístico parametrizado por cultura:
+Biomassa = a × NDVI + b
+
+Parâmetros por cultura (exemplos):
+- Soja: a=12.0, b=0.0 (range: 0-18 t/ha)
+- Milho: a=15.0, b=0.0 (range: 0-30 t/ha)
+- Cana: a=25.0, b=0.0 (range: 0-60 t/ha)
+- Pastagem: a=8.0, b=0.0 (range: 0-20 t/ha)
+
+NOTA: Estes são valores iniciais conservadores. Ideal é calibrar com dados 
+locais de campo.
+
+PASSO 2: BIOMASSA -> ENTRADA DE CARBONO (tC/ha)
+------------------------------------------------
+Entrada de C = Biomassa × FC
+FC (Fração de Carbono) = 0.45 (constante, baseado em literatura)
+
+PASSO 3: ESTABILIZAÇÃO NO SOLO (tC/ha)
+---------------------------------------
+Carbono estabilizado = Entrada × fator_estabilização(argila)
+
+Fator de estabilização:
+- Argila ≥ 40%: 0.30
+- Argila 20-40%: 0.25
+- Argila < 20%: 0.15
+
+Baseado em modelos RothC/IPCC para fração humificada.
+
+PASSO 4: PERDAS POR DECOMPOSIÇÃO (tC/ha)
+-----------------------------------------
+Perdas = Estabilizado × taxa_base × fator_temp × fator_umidade
+
+Taxa base anual: 0.08 (8% ao ano, conservador)
+
+Fator temperatura:
+fator_temp = 1 + (T - 20) × 0.02
+Limitado entre 0.7 e 2.0
+
+Fator umidade:
+fator_umidade = 1 + (P - 1000) × 0.0003
+Limitado entre 0.7 e 2.0
+
+PASSO 5: BALANÇO LÍQUIDO
+-------------------------
+ΔSOC = Carbono estabilizado - Perdas por decomposição
+CO2e = ΔSOC × 3.67 (fator de conversão C -> CO2)
+
+PASSO 6: INCERTEZA (MONTE CARLO)
+---------------------------------
+Sistema executa 10.000 simulações Monte Carlo variando:
+- NDVI: ±10%
+- Argila: ±15%
+- Temperatura: ±5%
+- Precipitação: ±10%
+- Modelos: ±20-25%
+
+Retorna intervalos de confiança 95% para todas as métricas.
+
+
+================================================================================
+5. VANTAGENS E LIMITAÇÕES TÉCNICAS
+================================================================================
+
+VANTAGENS:
+----------
+✓ Cobertura espacial ampla (qualquer área do globo)
+✓ Sem necessidade de coleta de amostras de solo
+✓ Rápido para áreas grandes (minutos vs meses de campo)
+✓ Custo baixo (apenas credenciais de API)
+✓ Repetível e comparável entre áreas/períodos
+✓ Visualização espacial (mapa de variação)
+
+LIMITAÇÕES:
+-----------
+✗ Modelo simplificado (não substitui RothC/CENTURY completo)
+✗ NDVI não mede SOC diretamente (é proxy)
+✗ Resolução espacial limitada (10m Sentinel, 250m solo, 4km clima)
+✗ Não captura manejo específico (adubação orgânica, rotação detalhada)
+✗ TerraClimate tem defasagem temporal
+✗ Parâmetros de biomassa precisam calibração local
+✗ Não considera profundidade do solo (assume camada superficial)
+
+RECOMENDAÇÕES DE USO:
+---------------------
+✓ Use como INDICADOR DE TENDÊNCIA (não valor absoluto)
+✓ Compare ano a ano na mesma área
+✓ Compare entre talhões/regiões
+✓ Combine com dados de campo quando disponível (validação)
+✓ Para MRV/crédito: requer validação com amostragem de solo
+
+
+================================================================================
+6. EXEMPLO DE RESULTADO
+================================================================================
+
+Área: 52.8 ha
+Cultura: Soja
+Período: 2024-01-01 a 2024-12-31
+Modo: Tiles (25 tiles)
+
+RESULTADOS (média):
+- Biomassa: 5.67 t/ha
+- Entrada de C: 2.55 tC/ha
+- Carbono estabilizado: 0.64 tC/ha
+- Perdas: 0.06 tC/ha
+- ΔSOC: +0.58 tC/ha/ano
+- CO2e: +2.11 tCO2e/ha/ano
+
+Incerteza (95% CI): ±22.1%
+
+INTERPRETAÇÃO:
+A área está sequestrando carbono (ΔSOC positivo). O valor de 0.58 tC/ha/ano 
+indica que, em média, o solo está ganhando carbono orgânico. A incerteza de 
+22% é típica para modelos baseados em dados remotos.
+
+
+================================================================================
+7. PRÓXIMOS PASSOS E MELHORIAS POTENCIAIS
+================================================================================
+
+CALIBRAÇÃO LOCAL:
+- Coletar dados de biomassa e SOC de campo
+- Ajustar parâmetros do modelo NDVI->biomassa por região/cultura
+- Validar fator de estabilização com dados locais
+
+INTEGRAÇÃO COM DADOS DE CAMPO:
+- Permitir upload de análises de solo (SOC, densidade)
+- Calibrar modelo com dados reais
+- Reduzir incerteza
+
+MELHORIAS DE MODELO:
+- Implementar modelo RothC completo (quando dados disponíveis)
+- Adicionar séries temporais de NDVI (não só média)
+- Considerar manejo (plantio direto, cobertura, rotação)
+
+FONTES DE DADOS ALTERNATIVAS:
+- ERA5-Land para clima mais atualizado
+- MapBiomas para uso do solo
+- Dados de estações meteorológicas locais (quando disponível)
+
+
+================================================================================
+8. CONTATO E SUPORTE
+================================================================================
+
+Para dúvidas técnicas, sugestões de melhorias ou parcerias para calibração 
+local, entre em contato através do repositório do projeto.
+
+Documentação completa de uso: docs/GUIA_DE_USO_E_METODOLOGIA.txt
+
+================================================================================
+FIM DA APRESENTAÇÃO TÉCNICA
+================================================================================

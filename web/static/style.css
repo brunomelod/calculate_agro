@@ -6,7 +6,7 @@
 
 body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-    background: #f5f5f5;
+    background: linear-gradient(180deg, #f6faf7 0%, #f5f5f5 100%);
     color: #333;
     line-height: 1.6;
 }
@@ -23,7 +23,8 @@ header {
     padding: 20px;
     background: white;
     border-radius: 10px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+    border: 1px solid rgba(0,0,0,0.06);
 }
 
 header h1 {
@@ -40,7 +41,8 @@ header h1 {
 .map-container {
     background: white;
     border-radius: 10px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+    border: 1px solid rgba(0,0,0,0.06);
     overflow: hidden;
 }
 
@@ -69,7 +71,8 @@ header h1 {
     background: white;
     border-radius: 10px;
     padding: 25px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+    border: 1px solid rgba(0,0,0,0.06);
     height: fit-content;
 }
 
@@ -185,6 +188,193 @@ header h1 {
     font-weight: 600;
     color: #2c3e50;
     text-align: right;
+}
+
+.segmented {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.segmented-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #ced4da;
+    background: #fff;
+    border-radius: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.segmented-option input {
+    display: none;
+}
+
+.segmented-option:has(input:checked) {
+    border-color: #4CAF50;
+    box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.12);
+    background: rgba(76, 175, 80, 0.08);
+}
+
+.help-text {
+    display: block;
+    margin-top: 8px;
+    color: #6c757d;
+    font-size: 0.9em;
+}
+
+.notice {
+    margin-top: 12px;
+    padding: 12px;
+    background: #fff3cd;
+    border: 1px solid #ffeeba;
+    border-radius: 8px;
+    color: #856404;
+}
+
+.notice ul {
+    margin-top: 8px;
+    padding-left: 18px;
+}
+
+.hint {
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: #eef7ff;
+    border: 1px solid #cfe8ff;
+    border-radius: 8px;
+    color: #0b4f7a;
+    font-size: 0.95em;
+}
+
+.tile-panel {
+    border-top: 1px solid #dee2e6;
+    background: #ffffff;
+    padding: 14px 15px;
+}
+
+.tile-panel.hidden {
+    display: none;
+}
+
+.tile-panel-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.tile-panel-subtitle {
+    color: #6c757d;
+    font-size: 0.92em;
+    margin-top: 4px;
+}
+
+.tile-panel-actions .btn {
+    width: auto;
+    padding: 8px 12px;
+    font-size: 14px;
+}
+
+.tile-panel-summary {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    color: #495057;
+    font-size: 0.95em;
+    margin-bottom: 10px;
+}
+
+.tile-table {
+    border: 1px solid #e5e8eb;
+    border-radius: 10px;
+    overflow: hidden;
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.tile-row {
+    display: grid;
+    grid-template-columns: 70px 80px 1fr;
+    gap: 10px;
+    padding: 10px 12px;
+    border-bottom: 1px solid #eef1f4;
+    cursor: pointer;
+    background: #fff;
+}
+
+.tile-row:nth-child(even) {
+    background: #fafbfc;
+}
+
+.tile-row:hover {
+    background: #f1f8f3;
+}
+
+.tile-row.selected {
+    outline: 2px solid rgba(76, 175, 80, 0.35);
+    background: rgba(76, 175, 80, 0.08);
+}
+
+.tile-row.error {
+    background: #fff5f5;
+}
+
+.tile-cell {
+    color: #2c3e50;
+    font-size: 0.95em;
+}
+
+.tile-id {
+    font-weight: 800;
+}
+
+.badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 12px;
+}
+
+.badge-ok {
+    background: rgba(76, 175, 80, 0.16);
+    color: #1f6b2c;
+    border: 1px solid rgba(76, 175, 80, 0.25);
+}
+
+.badge-error {
+    background: rgba(176, 0, 32, 0.10);
+    color: #b00020;
+    border: 1px solid rgba(176, 0, 32, 0.20);
+}
+
+.tile-details {
+    cursor: default;
+    grid-template-columns: 1fr;
+    padding-top: 0;
+    background: #fff;
+}
+
+.tile-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(180px, 1fr));
+    gap: 8px 14px;
+    padding: 10px 12px 12px;
+    color: #495057;
+    font-size: 0.92em;
+}
+
+.tile-empty {
+    padding: 14px 12px;
+    color: #6c757d;
 }
 
 .loading {

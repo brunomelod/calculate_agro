@@ -2,6 +2,10 @@
 
 Sistema para cálculo de balanço de carbono no solo usando dados reais do Sentinel-2.
 
+## Documentação
+
+- **Guia completo (uso + metodologia + dados + modos Centro/Tiles)**: `docs/GUIA_DE_USO_E_METODOLOGIA.txt`
+
 ## Estrutura do Projeto
 
 ```
@@ -37,8 +41,10 @@ SENTINEL_HUB_CLIENT_SECRET=seu_client_secret
 
 1. Inicie o servidor:
 ```bash
-python run_server.py
+PORT=8000 /usr/bin/python3 run_server.py
 ```
+
+> Dica: para hot-reload (se suportado no seu ambiente): `UVICORN_RELOAD=1`
 
 2. Acesse no navegador:
 ```
@@ -47,7 +53,10 @@ http://localhost:8000
 
 3. No mapa:
    - Clique para marcar pontos e formar um polígono
-   - Área máxima: 1 hectare
+   - Selecione a **Cultura** (parametriza NDVI → biomassa)
+   - Selecione o **Modo de Análise**:
+     - **Rápido (Centro)**: 1 ponto (centroide)
+     - **Robusto (Tiles)**: vários tiles dentro do polígono + mapa
    - Preencha os dados do formulário
    - Clique em "Calcular Balanço de Carbono"
 
@@ -72,9 +81,11 @@ result = calculate_annual_carbon_balance_from_location(
 
 ## Funcionalidades
 
-- ✅ Seleção de área interativa no mapa (até 1 hectare)
+- ✅ Seleção de área interativa no mapa
 - ✅ Integração com Sentinel-2 para dados NDVI reais
 - ✅ Cálculo automático de balanço de carbono
+- ✅ Seleção de cultura para parametrização do modelo (heurístico inicial)
+- ✅ Modos de análise: **Centro** (rápido) e **Tiles** (robusto + mapa)
 - ✅ Validação de área máxima
 - ✅ Interface web responsiva
 
