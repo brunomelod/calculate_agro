@@ -22,17 +22,34 @@ project-agro/
 └── .env                  # Credenciais (não commitado)
 ```
 
-## Modelo (v2 — adaptado ao Brasil)
+## Modelo (v3 — cobertura nacional)
 
 - **Motor:** RothC-26.3 mensal, camada 0–30 cm (`carbon_core/rothc.py`), vetorizado em numpy.
-- **Estoque inicial:** SoilGrids 250 m (C orgânico × densidade, 0–30 cm) ou valor de laboratório informado pelo usuário.
-- **Entrada de C:** biomassa aérea (NDVI Sentinel-2) → palhada + raízes + rizodeposição, por cultura (`carbon_core/management.py`). Inclui o sistema **soja + milho safrinha**.
-- **Manejo:** preparo (convencional / cultivo mínimo / plantio direto), plantas de cobertura e adubação orgânica, convertidos em parâmetros do RothC a partir dos fatores **IPCC 2019 para clima tropical** (seco < 1000 mm, úmido ≥ 1000 mm).
+- **Estoque inicial e argila:** **MapBiomas Solo** (Coleção 3, 30 m, 0–30 cm) no Brasil; SoilGrids 250 m fora do Brasil ou onde o MapBiomas não tem solo mapeado; ou laudo de laboratório informado pelo usuário.
+- **Entrada de C:** biomassa aérea (NDVI) → palhada + raízes + rizodeposição, por cultura (`carbon_core/management.py`). Sistemas: soja + milho safrinha, **soja + trigo**, **arroz irrigado**, **ILP/ILPF**, **eucalipto**, pastagem e culturas anuais/perenes.
+- **NDVI:** Sentinel-2 (Copernicus); meses sem imagem limpa são completados com **Landsat 8/9** (Earth Engine) — essencial na Amazônia e no litoral.
+- **Bioma:** IBGE (Biomas 1:250.000, serviço WFS); se o IBGE não responder, ecorregião RESOLVE (aproximado).
+- **Regime climático (IPCC 2019, Vol. 4):** tropical (≥ 18 °C) ou temperado quente (Sul, < 18 °C), seco/úmido, e tropical de altitude (> 1000 m). Fatores de preparo e insumo da Tab. 5.5 (atualizada) por regime.
+- **Manejo:** preparo (convencional / cultivo mínimo / plantio direto), plantas de cobertura e adubação orgânica; **condição da pastagem** (nominal, pastejo intenso, severamente degradada, melhorada — IPCC Tab. 6.2). Arroz irrigado: decomposição × 0,2 nos meses alagados (Shirato & Yokozawa, 2005), sem fatores de preparo; metano não incluído.
+- **Histórico de uso da terra:** MapBiomas Coleção 11 (1985–2025, 30 m) define o estado inicial do solo (`carbon_core/land_use.py`). O histórico é simulado ano a ano e, por linearidade do RothC, a contribuição do passado é ajustada para reproduzir exatamente o estoque medido — áreas abertas há poucos anos ainda perdem o carbono herdado da vegetação nativa. Uso agropecuário já em 1985 = abertura assumida 15 anos antes.
 - **Clima:** climatologia mensal do TerraClimate (temperatura, chuva, evapotranspiração) no período analisado.
 - **Cenários:** compara o manejo atual com um manejo alternativo a partir do mesmo estado inicial (padrão 20 anos) → carbono adicional da mudança de prática.
 - **Incerteza:** Monte Carlo vetorizado (2.000 amostras) — inclusive para o ganho do cenário.
 - O ΔSOC **pode ser negativo** (perda de carbono), diferente da versão anterior.
 - **Dados do produtor (opcionais):** produtividade (sc/ha ou t/ha, por safra) substitui o NDVI no cálculo da palhada; laudo de solo (MO ou C, profundidade, densidade) vira estoque de C 0–30 cm.
+
+### Calibração por bioma
+
+O Cerrado é o único bioma calibrado com experimentos de longa duração (abaixo). Os demais usam o `K_SCALE` do Cerrado (as taxas do RothC já respondem ao clima local), marcados como **"proxy"**: a incerteza das taxas de decomposição no Monte Carlo sobe de 15% para 30% e o resultado traz um aviso.
+
+Para calibrar outro bioma, lance áreas de vegetação nativa com estoque medido em `carbon_core/calibration/data/biomes_reference_sites.csv` (instruções no cabeçalho) e rode:
+
+```bash
+python -m carbon_core.calibration.biomes --fetch   # clima TerraClimate dos locais (cache)
+python -m carbon_core.calibration.biomes           # ajusta K_SCALE por bioma (mediana, mín. 3 áreas) e grava params.json
+```
+
+O ajuste genérico reproduz o `K_SCALE` do Cerrado com os mesmos dados (teste `test_biome_fit_recovers_cerrado_k_scale`).
 
 ### Calibração para o Cerrado
 
@@ -50,7 +67,7 @@ project-agro/
 
 ```bash
 pip install pytest fastapi httpx
-python -m pytest carbon_core/tests -q
+python -m pytest carbon_core/tests -q    # 60 testes (modelo, API e cobertura nacional)
 ```
 
 ## Instalação

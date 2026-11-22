@@ -1,0 +1,7 @@
+# Áreas de vegetação nativa com estoque de carbono medido, para calibrar o RothC por bioma.
+# Uma linha por área. Use somente dados publicados (artigo, tese, relatório Embrapa) e cite em "reference".
+# soc_0_30_tC_ha: estoque em 0-30 cm (converta de outras profundidades antes de lançar).
+# native_input_tC_ha: entrada anual de C (serrapilheira + raízes) medida ou relatada no mesmo estudo.
+# dpm_rpm: 0.25 para floresta / savana arbórea; 0.67 para campo nativo.
+# Depois de preencher: python -m carbon_core.calibration.biomes --fetch  e então  python -m carbon_core.calibration.biomes
+biome,site,lat,lon,clay_pct,soc_0_30_tC_ha,native_input_tC_ha,dpm_rpm,reference

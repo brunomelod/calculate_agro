@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <link rel="stylesheet" href="/static/style.css" />
+    <link rel="stylesheet" href="/static/style.css?v=6" />
 </head>
 <body>
 <div class="app">
@@ -120,15 +120,19 @@
                         <option value="soybean">Soja</option>
                         <option value="corn">Milho</option>
                         <option value="soy_corn">Soja + milho safrinha</option>
+                        <option value="soy_wheat">Soja + trigo (Sul)</option>
                         <option value="sugarcane">Cana-de-açúcar</option>
                         <option value="coffee">Café</option>
                         <option value="cotton">Algodão</option>
-                        <option value="rice">Arroz</option>
+                        <option value="rice">Arroz de sequeiro</option>
+                        <option value="rice_irrigated">Arroz irrigado</option>
                         <option value="beans">Feijão</option>
                         <option value="wheat">Trigo</option>
                         <option value="sorghum">Sorgo</option>
                         <option value="cassava">Mandioca</option>
                         <option value="pasture">Pastagem</option>
+                        <option value="ilpf">Integração lavoura-pecuária (ILP/ILPF)</option>
+                        <option value="eucalyptus">Eucalipto</option>
                     </select>
                 </label>
             </section>
@@ -153,11 +157,20 @@
                         </select>
                     </label>
                     <p class="muted small hidden" id="tillageNote">Culturas perenes e pastagens: solo considerado sem revolvimento.</p>
-                    <label class="check">
+                    <label class="field hidden pasture-field">
+                        <span>Condição da pastagem</span>
+                        <select id="pastureCondition">
+                            <option value="nominal" selected>Boa / manejo comum</option>
+                            <option value="high_intensity">Pastejo intenso (degradação moderada)</option>
+                            <option value="severely_degraded">Severamente degradada</option>
+                            <option value="improved">Melhorada (adubação, lotação ajustada)</option>
+                        </select>
+                    </label>
+                    <label class="check crop-only">
                         <input type="checkbox" id="coverCrop">
                         <span><strong>Plantas de cobertura</strong> na entressafra</span>
                     </label>
-                    <label class="check">
+                    <label class="check crop-only">
                         <input type="checkbox" id="organicAmendment">
                         <span><strong>Adubação orgânica</strong> (esterco, cama de frango, composto)</span>
                     </label>
@@ -179,11 +192,20 @@
                             <option value="no_till" selected>Plantio direto</option>
                         </select>
                     </label>
-                    <label class="check">
+                    <label class="field hidden pasture-field">
+                        <span>Condição da pastagem</span>
+                        <select id="scPastureCondition">
+                            <option value="nominal">Boa / manejo comum</option>
+                            <option value="high_intensity">Pastejo intenso (degradação moderada)</option>
+                            <option value="severely_degraded">Severamente degradada</option>
+                            <option value="improved" selected>Melhorada (adubação, lotação ajustada)</option>
+                        </select>
+                    </label>
+                    <label class="check crop-only">
                         <input type="checkbox" id="scCoverCrop" checked>
                         <span><strong>Plantas de cobertura</strong></span>
                     </label>
-                    <label class="check">
+                    <label class="check crop-only">
                         <input type="checkbox" id="scOrganicAmendment">
                         <span><strong>Adubação orgânica</strong></span>
                     </label>
@@ -249,7 +271,7 @@
                             <input type="number" id="yieldMain" step="0.1" min="0" max="300" placeholder="Ex.: 65">
                         </label>
                         <label class="field hidden" id="yieldSecondField">
-                            <span>Milho safrinha</span>
+                            <span id="yieldSecondLabel">Milho safrinha</span>
                             <input type="number" id="yieldSecond" step="0.1" min="0" max="300" placeholder="Ex.: 110">
                         </label>
                     </div>
@@ -401,7 +423,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="/static/report.js"></script>
-<script src="/static/app.js"></script>
+<script src="/static/report.js?v=6"></script>
+<script src="/static/app.js?v=6"></script>
 </body>
 </html>

@@ -267,6 +267,14 @@ def run(write=True, verbose=True):
         print(f"Sensibilidade (fração 0-30/0-40 -> K_SCALE, RMSE): {sens_depth}")
         print(f"Taxa média nos 10 primeiros anos de PD: {rate_first10:+.2f} tC/ha/ano")
     if write:
+        # preserva as calibrações dos outros biomas (calibration/biomes.py)
+        biomes = {}
+        if PARAMS.exists():
+            biomes = json.loads(PARAMS.read_text()).get("biomes", {})
+        biomes["cerrado"] = {"k_scale": report["k_scale"], "source": report["source"],
+                             "validation_rmse_tC_ha": report["validation_nt"]["rmse_tC_ha"],
+                             "method": "equilíbrio do Cerrado nativo + validação em 14 talhões de plantio direto"}
+        report["biomes"] = biomes
         PARAMS.write_text(json.dumps(report, indent=2, ensure_ascii=False))
     return report
 

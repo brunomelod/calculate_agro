@@ -202,3 +202,4 @@ p { color: var(--ink-2); }
     *, *::before, *::after { transition: none !important; animation: none !important; }
     html { scroll-behavior: auto; }
 }
+.feature-wide { grid-column: 1 / -1; }

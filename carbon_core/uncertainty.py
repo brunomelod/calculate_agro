@@ -24,7 +24,8 @@ UNCERTAINTIES = {
     "precipitation": 0.10,
     "soc_stock_soilgrids": 0.25, # SoilGrids 250 m tem erro alto em escala de talhão
     "soc_stock_measured": 0.10,  # análise de laboratório informada pelo usuário
-    "decomposition_rate": 0.15,  # taxas do RothC em clima tropical
+    "decomposition_rate": 0.15,  # taxas do RothC (calibradas no bioma)
+    "decomposition_rate_uncalibrated": 0.30,  # bioma sem calibração própria (usa a do Cerrado)
 }
 
 
@@ -58,10 +59,15 @@ def monte_carlo(
     n_simulations: int = 2000,
     random_seed: Optional[int] = 42,
     biomass_fixed: Optional[float] = None,
+    phases: Optional[list] = None,
+    flooded=None,
+    calibrated: bool = True,
 ) -> Dict[str, Dict[str, float]]:
     """
     input_per_biomass: tC de entrada por t de biomassa aérea (antes do fator de manejo).
-    scenario: {"input_factor", "rate_factor", "cover"} do manejo alternativo.
+    scenario: {"input_factor", "rate_factor", "cover", "flooded"} do manejo alternativo.
+    phases: histórico de uso da terra (land_use.build_phases); a última fase é o manejo atual.
+    calibrated: False amplia a incerteza das taxas (bioma sem calibração própria).
     """
     rng = np.random.default_rng(random_seed)
     n = n_simulations
@@ -85,13 +91,20 @@ def monte_carlo(
 
     soc_sd = u["soc_stock_measured"] if soc_measured else u["soc_stock_soilgrids"]
     soc = np.clip(rng.normal(soc_stock, soc_stock * soc_sd, n), 5.0, None)
-    rate_mul = np.clip(rng.normal(1.0, u["decomposition_rate"], n), 0.3, None)
+    rate_sd = u["decomposition_rate"] if calibrated else u["decomposition_rate_uncalibrated"]
+    rate_mul = np.clip(rng.normal(1.0, rate_sd, n), 0.3, None)
 
     base_input = inputs * input_factor
+    init_shape = None
+    if phases:
+        sample_phases = [dict(ph, rate_factor=ph["rate_factor"] * rate_mul) for ph in phases]
+        sample_phases[-1]["input"] = base_input
+        init_shape = rothc.history_pools(soc, clay_pct, temp, precip, pet, sample_phases)
     base = rothc.simulate(
         soc, clay_pct, temp, precip, pet, base_input,
         dpm_rpm_ratio=dpm_rpm, cover_monthly=cover,
         rate_factor=rate_factor * rate_mul, years=years,
+        init_shape=init_shape, flooded=flooded,
     )
     delta = base["delta_soc_first_year"]
 
@@ -110,6 +123,8 @@ def monte_carlo(
             dpm_rpm_ratio=dpm_rpm, cover_monthly=scenario["cover"],
             rate_factor=scenario["rate_factor"] * rate_mul,
             init_rate_factor=rate_factor * rate_mul, init_cover_monthly=cover,
+            init_annual_input_tc=base_input, init_flooded=flooded,
+            init_shape=init_shape, flooded=scenario.get("flooded"),
             years=years,
         )
         additional = scen["soc_trajectory"][:, -1] - base["soc_trajectory"][:, -1]

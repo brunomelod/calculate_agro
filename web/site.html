@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CarbonBalance · Carbono no solo por satélite, calibrado para o Brasil</title>
-    <meta name="description" content="Diagnóstico de carbono no solo por talhão com Sentinel-2, SoilGrids e TerraClimate. Modelo RothC calibrado para o Cerrado. Simule o carbono adicional de cada mudança de manejo e entregue um relatório profissional ao produtor.">
+    <meta name="description" content="Diagnóstico de carbono no solo por talhão em todo o Brasil, com Sentinel-2, Landsat, MapBiomas e TerraClimate. Modelo RothC calibrado com experimentos de campo e histórico de uso da terra desde 1985. Simule o carbono adicional de cada mudança de manejo e entregue um relatório profissional ao produtor.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/site.css">
+    <link rel="stylesheet" href="/static/site.css?v=6">
 </head>
 <body>
 
@@ -37,10 +37,10 @@
     <div class="hero-bg" aria-hidden="true"></div>
     <div class="container hero-grid">
         <div class="hero-copy">
-            <span class="eyebrow"><span class="dot"></span> RothC calibrado com experimentos de campo no Cerrado</span>
+            <span class="eyebrow"><span class="dot"></span> Todos os biomas · RothC calibrado com experimentos de campo</span>
             <h1>Quanto carbono o seu solo pode guardar? <span class="hl">Descubra em minutos, por talhão.</span></h1>
             <p class="lead">
-                O CarbonBalance cruza imagens de satélite Sentinel-2, mapas de solo e 10 anos de clima para estimar
+                O CarbonBalance cruza imagens de satélite, o histórico de uso da terra desde 1985, mapas de solo e 10 anos de clima para estimar
                 o balanço de carbono de cada área e projetar o ganho de cada mudança de manejo,
                 com margem de erro calculada e relatório pronto para o produtor.
             </p>
@@ -124,7 +124,9 @@
         <p>Dados públicos de referência mundial, integrados automaticamente</p>
         <ul>
             <li><b>Sentinel-2</b><span>ESA · Copernicus</span></li>
-            <li><b>SoilGrids</b><span>ISRIC · 250 m</span></li>
+            <li><b>Landsat 8/9</b><span>USGS · NASA</span></li>
+            <li><b>MapBiomas</b><span>Uso da terra e solo · 30 m</span></li>
+            <li><b>IBGE</b><span>Biomas oficiais</span></li>
             <li><b>TerraClimate</b><span>Clima mensal</span></li>
             <li><b>Google Earth Engine</b><span>Processamento</span></li>
             <li><b>IPCC 2019</b><span>Fatores de manejo</span></li>
@@ -222,6 +224,13 @@
                         <text x="310" y="160" font-size="11" text-anchor="end" fill="#7c887e">20 anos</text>
                     </svg>
                 </div>
+            </article>
+            <article class="feature feature-wide">
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>
+                </div>
+                <h3>Brasil inteiro, bioma a bioma</h3>
+                <p>Identifica o bioma (IBGE) e o clima de cada área: tropical, subtropical do Sul ou de altitude. Lê 40 anos de uso da terra no MapBiomas para saber se a área foi aberta há pouco tempo, e completa os meses nublados da Amazônia com Landsat.</p>
             </article>
             <article class="feature">
                 <div class="feature-icon fi-amber">★</div>
@@ -342,11 +351,11 @@
             </details>
             <details>
                 <summary>Funciona para qualquer região do Brasil?</summary>
-                <p>Funciona em todo o país, mas a calibração foi feita com experimentos do Cerrado, onde a precisão é maior. Novas regiões podem ser calibradas com dados de experimentos locais.</p>
+                <p>Sim. O sistema identifica o bioma e o regime climático de cada área, usa o mapa de solo do MapBiomas (30 m) e o histórico de uso da terra desde 1985. A calibração com experimentos de longa duração foi feita no Cerrado, onde a precisão é maior. Nos demais biomas a margem de erro é ampliada e indicada no resultado, até que sejam calibrados com dados de experimentos locais.</p>
             </details>
             <details>
                 <summary>Quais culturas são suportadas?</summary>
-                <p>Soja, milho, soja + milho safrinha, cana-de-açúcar, café, algodão, arroz, feijão, trigo, sorgo, mandioca e pastagem.</p>
+                <p>Soja, milho, soja + milho safrinha, soja + trigo, cana-de-açúcar, café, algodão, arroz de sequeiro e irrigado, feijão, trigo, sorgo, mandioca, pastagem (inclusive degradada e em recuperação), integração lavoura-pecuária e eucalipto.</p>
             </details>
             <details>
                 <summary>Quanto tempo leva uma consulta?</summary>
@@ -379,7 +388,7 @@
             CarbonBalance
         </a>
         <p>Estimativas indicativas de carbono no solo. Não substituem análise de solo para certificação.</p>
-        <p class="footer-src">Dados: Copernicus Sentinel-2 · ISRIC SoilGrids · TerraClimate · Google Earth Engine</p>
+        <p class="footer-src">Dados: Copernicus Sentinel-2 · Landsat (USGS/NASA) · MapBiomas · IBGE · ISRIC SoilGrids · TerraClimate · Google Earth Engine</p>
     </div>
 </footer>
 

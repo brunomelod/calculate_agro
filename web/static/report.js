@@ -64,6 +64,18 @@
         const cropLabel = (opts.cropLabels || {})[req.crop_type] || req.crop_type || '–';
         const mgmtLabel = opts.managementLabel || ((m) => m ? TILLAGE[m.tillage] || m.tillage : '–');
         const src = META.data_sources || {};
+        const REG = R.region || META.region || null;
+        const LU = R.land_use || META.land_use || null;
+        const SOCH = R.soc_history || META.soc_history || null;
+        const regimeTxt = REG ? `${REG.temperature_regime_label || 'Tropical'} ${REG.moisture_regime === 'dry' ? 'seco' : 'úmido'}`
+            : ((R.management_used || {}).climate_zone === 'dry' ? 'Tropical seco' : 'Tropical úmido');
+        const SOIL_SRC = { mapbiomas_solo: 'MapBiomas Solo (30 m)', soilgrids_250m: 'SoilGrids 250 m (ISRIC)',
+            'mapbiomas_solo+soilgrids': 'MapBiomas Solo + SoilGrids', lab: 'Laudo de solo', manual: 'Informado pelo usuário', default: 'Valor padrão' };
+        const soilSrcTxt = SOIL_SRC[src.soc_stock] || 'SoilGrids 250 m (ISRIC)';
+        const claySrcTxt = SOIL_SRC[src.soil] || 'SoilGrids 250 m (ISRIC)';
+        const ndviSrcTxt = { sentinel2: 'Sentinel-2', 'sentinel2+landsat': 'Sentinel-2 + Landsat 8/9', landsat: 'Landsat 8/9' }[src.ndvi] || 'Sentinel-2';
+        const LU_RGB = { native_forest: [31, 111, 63], native_open: [141, 180, 90], pasture: [230, 195, 92], annual: [217, 140, 63],
+            perennial: [160, 82, 45], plantation: [107, 79, 158], other: [173, 181, 189] };
 
         let y = 0;
 
@@ -135,7 +147,7 @@
                 fill(C.green900); doc.rect(M, y, CONTENT_W, rowH, 'F');
                 let x = M;
                 head.forEach((h, i) => {
-                    const al = i === 0 ? 'left' : 'right';
+                    const al = (o.leftCols || [0]).includes(i) ? 'left' : 'right';
                     text(h, al === 'left' ? x + 2.5 : x + widths[i] - 2.5, y + 4.4, { bold: true, size: 8, color: C.white, align: al });
                     x += widths[i];
                 });
@@ -149,7 +161,7 @@
                 else if (ri % 2 === 1) { fill(C.soft); doc.rect(M, y, CONTENT_W, rowH, 'F'); }
                 let x = M;
                 r.cells.forEach((cell, i) => {
-                    const al = i === 0 ? 'left' : 'right';
+                    const al = (o.leftCols || [0]).includes(i) ? 'left' : 'right';
                     text(cell, al === 'left' ? x + 2.5 + (r.indent ? 4 : 0) : x + widths[i] - 2.5, y + 4.4,
                         { size: 8.4, bold: r.bold && (i === 0 || i === 1), color: r.muted ? C.text3 : C.text, align: al });
                     x += widths[i];
@@ -233,6 +245,7 @@
             font(false, o.size || 9);
             const lines = doc.splitTextToSize(t(str), o.width || CONTENT_W);
             const lh = (o.size || 9) * 0.3528 * 1.45;
+            if (lines.length * lh < 40) ensure(lines.length * lh);   // não quebra parágrafos curtos entre páginas
             lines.forEach(line => { ensure(lh); text(line, o.x || M, y + lh * 0.8, { size: o.size || 9, color: o.color || C.text2, bold: o.bold }); y += lh; });
             y += o.after ?? 2.5;
         }
@@ -277,6 +290,7 @@
             ['Coordenadas (centro)', center ? `${center[0].toFixed(5)}, ${center[1].toFixed(5)}` : '–'],
             ['Área', fArea(R.area_hectares)],
             ['Cultura / sistema', cropLabel],
+            ...(REG ? [['Bioma / clima', `${REG.biome_label || '–'} · ${regimeTxt}`]] : []),
             ['Período analisado', `${fmtDate(req.start_date)} a ${fmtDate(req.end_date)}`],
             ['Manejo atual', mgmtLabel(req.management || R.management_used)],
             ['Modo de análise', tiles ? `Robusto · ${res.tile_stats?.ok ?? 0} zonas válidas` : 'Rápido · centro da área'],
@@ -296,7 +310,7 @@
         kpiCard(M, y, cw, 30, gain ? 'Sequestro de carbono' : 'Emissão líquida', sign(co2e), 'tCO2e/ha/ano', ci(u.co2e_t_ha), gain ? 'pos' : 'neg');
         kpiCard(M + (cw + 3), y, cw, 30, 'Variação do estoque', sign(delta, 3), 'tC/ha/ano', ci(u.delta_soc_tC_ha, 2));
         kpiCard(M + 2 * (cw + 3), y, cw, 30, 'Total na área', sign(total, Math.abs(total) < 100 ? 1 : 0), 'tCO2e/ano', `${fArea(area)}`);
-        kpiCard(M + 3 * (cw + 3), y, cw, 30, 'Estoque de C atual', f(R.soc_stock_initial_tC_ha, 1), 'tC/ha', src.soc_stock === 'lab' ? 'Fonte: laudo de solo' : src.soc_stock === 'manual' ? 'Informado pelo usuário' : 'Fonte: SoilGrids');
+        kpiCard(M + 3 * (cw + 3), y, cw, 30, 'Estoque de C atual', f(R.soc_stock_initial_tC_ha, 1), 'tC/ha', src.soc_stock === 'manual' ? 'Informado pelo usuário' : `Fonte: ${soilSrcTxt.replace(' (30 m)', '').replace(' 250 m (ISRIC)', '')}`);
         y += 36;
 
         const ciTxt = u.co2e_t_ha ? ` O intervalo de confiança de 95% vai de ${f(u.co2e_t_ha.ci_95_lower)} a ${f(u.co2e_t_ha.ci_95_upper)} tCO2e/ha/ano.` : '';
@@ -364,6 +378,46 @@
         rows.push({ cells: ['Balanço líquido', `${sign(delta, 3)} tC/ha`, ciShort(u.delta_soc_tC_ha, 2), `${sign(co2e)} tCO2e/ha`], bold: true, highlight: true });
         table(['Componente', 'Valor', 'Incerteza (IC 95%)', 'Observação'], rows, [62, 32, 50, CONTENT_W - 144]);
 
+        /* =================== REGIÃO E HISTÓRICO =================== */
+        if (REG) {
+            sectionTitle(sec++, 'Região e histórico da área', 'Bioma oficial (IBGE), regime climático do IPCC e uso da terra ano a ano (MapBiomas), que definem como o solo chegou ao estado atual.', 50);
+            const calTxt = REG.calibration_status === 'calibrated'
+                ? 'Calibrado com experimentos de longa duração no bioma'
+                : 'Sem calibração própria: usa a do Cerrado, com margem de erro ampliada';
+            kvRows([
+                ['Bioma', `${REG.biome_label || 'Não identificado'}${REG.biome_source === 'ecorregiao_resolve' ? ' (aproximado pela ecorregião)' : ' (IBGE)'}`],
+                ['Regime climático (IPCC)', regimeTxt + (REG.elevation_m != null ? ` · ${f(REG.elevation_m, 0)} m de altitude` : '')],
+                ['Calibração do modelo', calTxt],
+            ], M, CONTENT_W, 48);
+            y += 2;
+            if (LU && Array.isArray(LU.segments) && LU.segments.length) {
+                ensure(34);
+                text(`Uso da terra ${LU.years[0]}–${LU.years[LU.years.length - 1]} (MapBiomas Coleção 11)`, M, y + 3, { bold: true, size: 8.5 });
+                y += 6;
+                const y0 = LU.years[0], span = LU.years[LU.years.length - 1] - y0 + 1;
+                LU.segments.forEach(sg => {
+                    const x0 = M + (sg.start - y0) / span * CONTENT_W;
+                    const w = (sg.end - sg.start + 1) / span * CONTENT_W;
+                    fill(LU_RGB[sg.group] || LU_RGB.other); doc.rect(x0, y, w, 6, 'F');
+                });
+                text(String(y0), M, y + 10, { size: 7, color: C.text3 });
+                text(String(LU.years[LU.years.length - 1]), M + CONTENT_W, y + 10, { size: 7, color: C.text3, align: 'right' });
+                y += 13;
+                table(['Período', 'Uso da terra', 'Anos'],
+                    LU.segments.map(sg => ({ cells: [`${sg.start}–${sg.end}`, sg.label, String(sg.end - sg.start + 1)] })),
+                    [34, CONTENT_W - 60, 26], { rowH: 6, leftCols: [0, 1] });
+                if (LU.conversion_year) {
+                    callout(`A vegetação nativa foi convertida em ${LU.conversion_year}. ${LU.recent_conversion
+                        ? 'Como a abertura tem menos de 20 anos, o solo ainda pode estar perdendo o carbono herdado da vegetação; o modelo simula esse histórico.'
+                        : 'A abertura tem mais de 20 anos; o solo está mais próximo do equilíbrio com o uso atual.'}`, LU.recent_conversion ? 'warn' : 'blue');
+                }
+            }
+            if (SOCH && typeof SOCH.slope_last_years_tC_ha_yr === 'number') {
+                paragraph(`Estoque de carbono mapeado pelo MapBiomas Solo (${SOCH.years[0]}–${SOCH.years[SOCH.years.length - 1]}): ${f(SOCH.values_tC_ha[SOCH.values_tC_ha.length - 1], 1)} tC/ha no último ano; tendência de ${sign(SOCH.slope_last_years_tC_ha_yr, 2)} tC/ha/ano nos últimos ${SOCH.window_years} anos (referência independente do modelo).`, { size: 8.5, color: C.text2 });
+            }
+            y += 4;
+        }
+
         /* =================== ZONAS (modo robusto) =================== */
         if (tiles && Array.isArray(res.tiles)) {
             sectionTitle(sec++, 'Resultado por zona', `A área foi dividida em ${res.tile_stats?.total ?? res.tiles.length} zonas; ${res.tile_stats?.ok ?? 0} tiveram dados válidos.`);
@@ -377,7 +431,7 @@
         /* =================== NDVI =================== */
         const ts = META.ndvi_timeseries;
         if (ts && (ts.values || []).length > 2) {
-            sectionTitle(sec++, 'Vegetação no período (NDVI Sentinel-2)', 'Média da área a cada 10 dias, sem nuvens. Indica o vigor da lavoura ao longo do ano.', 58);
+            sectionTitle(sec++, `Vegetação no período (NDVI ${ndviSrcTxt})`, `Média da área a cada 10 dias, sem nuvens${src.ndvi === 'sentinel2+landsat' ? '; meses nublados completados com Landsat' : ''}. Indica o vigor da lavoura ao longo do ano.`, 58);
             ensure(56);
             fill(C.white); stroke(C.line); doc.roundedRect(M, y, CONTENT_W, 46, 2, 2, 'D');
             const d = ts.dates || [];
@@ -396,20 +450,23 @@
         const climatePeriod = src.climate_period ? `TerraClimate ${src.climate_period.start} a ${src.climate_period.end}` : 'TerraClimate';
         const pRows = [
             { cells: ['Cultura / sistema', cropLabel, 'Informado pelo usuário'] },
-            { cells: ['Biomassa (palhada e raízes)', R.biomass_source === 'yield' ? `Produtividade: ${f(req.yield_main, 1)}${req.yield_second ? ' + ' + f(req.yield_second, 1) : ''} ${req.yield_unit === 't_ha' ? 't/ha' : 'sc/ha'}` : `NDVI médio ${f(META.ndvi_mean, 2)}`, R.biomass_source === 'yield' ? 'Informado pelo produtor' : 'Sentinel-2 (Copernicus)'] },
-            { cells: ['Estoque de C inicial (0–30 cm)', `${f(R.soc_stock_initial_tC_ha, 1)} tC/ha`, src.soc_stock === 'lab' ? 'Laudo de solo' : auto(req.soc_stock != null, 'SoilGrids 250 m (ISRIC)')] },
+            { cells: ['Biomassa (palhada e raízes)', R.biomass_source === 'yield' ? `Produtividade: ${f(req.yield_main, 1)}${req.yield_second ? ' + ' + f(req.yield_second, 1) : ''} ${req.yield_unit === 't_ha' ? 't/ha' : 'sc/ha'}` : `NDVI médio ${f(META.ndvi_mean, 2)}`, R.biomass_source === 'yield' ? 'Informado pelo produtor' : ndviSrcTxt] },
+            { cells: ['Estoque de C inicial (0–30 cm)', `${f(R.soc_stock_initial_tC_ha, 1)} tC/ha`, src.soc_stock === 'lab' ? 'Laudo de solo' : auto(req.soc_stock != null, soilSrcTxt)] },
         ];
         if (src.soil_lab && req.soil_lab) {
             pRows.push({ cells: ['Laudo de solo', `${LAB_UNIT[req.soil_lab.unit] || ''} ${f(req.soil_lab.value, 2)} · 0–${f(src.soil_lab.depth_cm, 0)} cm${src.soil_lab.bulk_density ? ` · dens. ${f(src.soil_lab.bulk_density, 2)} g/cm³${src.soil_lab.bulk_density_estimated ? ' (estimada)' : ''}` : ''}`, 'Informado pelo produtor'], muted: true });
         }
         pRows.push(
-            { cells: ['Argila (0–30 cm)', `${f((META.clay_fraction_used ?? NaN) * 100, 1)}%`, auto(req.clay_fraction != null, 'SoilGrids 250 m (ISRIC)')] },
+            { cells: ['Argila (0–30 cm)', `${f((META.clay_fraction_used ?? NaN) * 100, 1)}%`, auto(req.clay_fraction != null, claySrcTxt)] },
             { cells: ['Temperatura média anual', `${f(META.temperature_used, 1)} °C`, auto(req.temperature != null, climatePeriod)] },
             { cells: ['Precipitação anual', `${f(META.precipitation_used, 0)} mm`, auto(req.precipitation != null, climatePeriod)] },
-            { cells: ['Zona climática (IPCC)', (R.management_used || {}).climate_zone === 'dry' ? 'Tropical seco' : 'Tropical úmido', 'Calculado pela precipitação'] },
-            { cells: ['Imagens de satélite', `${fmtDate(req.start_date)} a ${fmtDate(req.end_date)}`, 'Sentinel-2 L2A, máscara de nuvem SCL'] },
+            { cells: ['Regime climático (IPCC)', regimeTxt, 'IPCC 2019 (clima e altitude)'] },
+            { cells: ['Imagens de satélite', `${fmtDate(req.start_date)} a ${fmtDate(req.end_date)}`, src.ndvi === 'sentinel2+landsat' ? 'Sentinel-2 + Landsat 8/9' : 'Sentinel-2 L2A (sem nuvens)'] },
         );
-        if (R.calibration?.k_scale) pRows.push({ cells: ['Calibração do modelo', `K = ${f(R.calibration.k_scale, 3)}`, 'Experimentos de campo no Cerrado'] });
+        if (LU) pRows.push({ cells: ['Histórico de uso da terra', `${LU.years[0]}–${LU.years[LU.years.length - 1]}`, 'MapBiomas Coleção 11 (30 m)'] });
+        const bcal = R.calibration?.biome;
+        if (bcal?.k_scale) pRows.push({ cells: ['Calibração do modelo', `K = ${f(bcal.k_scale, 3)}`, bcal.status === 'calibrated' ? `Experimentos · ${bcal.biome_label}` : 'Cerrado (proxy)'] });
+        else if (R.calibration?.k_scale) pRows.push({ cells: ['Calibração do modelo', `K = ${f(R.calibration.k_scale, 3)}`, 'Experimentos de campo no Cerrado'] });
         table(['Parâmetro', 'Valor usado', 'Fonte'], pRows, [58, 64, CONTENT_W - 122]);
 
         /* =================== AVISOS =================== */
@@ -421,16 +478,13 @@
 
         /* =================== METODOLOGIA =================== */
         sectionTitle(sec++, 'Metodologia');
-        paragraph('O balanço de carbono é calculado com o modelo RothC-26.3 (Rothamsted), em passo mensal, na camada de 0–30 cm. A simulação parte do estoque de carbono atual do solo e usa o clima mensal da região, a quantidade e qualidade dos resíduos que entram no solo e o manejo adotado.');
-        paragraph('A entrada de carbono é estimada pela biomassa da lavoura (produtividade informada ou NDVI do Sentinel-2), descontando a parte colhida e somando raízes e exsudatos. O efeito do preparo do solo, das plantas de cobertura e da adubação orgânica segue os fatores do IPCC 2019 para clima tropical.');
+        paragraph('O balanço de carbono é calculado com o modelo RothC-26.3 (Rothamsted), em passo mensal, na camada de 0–30 cm. A simulação parte do estoque de carbono atual do solo e do histórico de uso da terra desde 1985 (MapBiomas), e usa o clima mensal da região, os resíduos que entram no solo e o manejo adotado.');
+        paragraph('A entrada de carbono é estimada pela biomassa da lavoura (produtividade informada ou NDVI do Sentinel-2), descontando a parte colhida e somando raízes e exsudatos. O efeito do preparo do solo, das plantas de cobertura, da adubação orgânica e da condição da pastagem segue os fatores do IPCC 2019 para o regime climático do local (tropical, subtropical ou de altitude).');
         paragraph('A velocidade de decomposição do modelo foi calibrada com medições de campo publicadas em Rio Verde e Montividiu (GO) (Corbeels et al., 2016, Scientific Reports 6:21450), com erro de cerca de 10% na validação em talhões independentes. A incerteza de cada resultado vem de 2.000 simulações Monte Carlo sobre os dados de entrada e os parâmetros do modelo.');
         ensure(30);
         y += 1;
-        callout('Uso e limitações: este relatório é um diagnóstico indicativo para planejamento e priorização de áreas. Não substitui a amostragem de solo nem a verificação por terceiros exigidas para certificação de créditos de carbono. A precisão é maior no Cerrado, onde o modelo foi calibrado, e quando produtividade e laudo de solo são informados.', 'blue');
-        y += 2;
-        text('Fontes de dados', M, y + 2, { bold: true, size: 9 });
-        y += 5;
-        paragraph('Copernicus Sentinel-2 (ESA) · ISRIC SoilGrids 250 m · TerraClimate (Univ. Idaho) via Google Earth Engine · IPCC 2019 Refinement, Vol. 4 · Coleman & Jenkinson (1996), RothC-26.3.', { size: 8, color: C.text3 });
+        callout('Uso e limitações: este relatório é um diagnóstico indicativo para planejamento e priorização de áreas. Não substitui a amostragem de solo nem a verificação por terceiros exigidas para certificação de créditos de carbono. A precisão é maior no Cerrado, onde o modelo foi calibrado; nos demais biomas a margem de erro é ampliada até haver calibração local. Informar produtividade e laudo de solo melhora o resultado em qualquer região.', 'blue');
+        paragraph('Fontes: Sentinel-2 (ESA) · Landsat 8/9 (USGS/NASA) · MapBiomas e MapBiomas Solo · IBGE · SoilGrids (ISRIC) · TerraClimate via Google Earth Engine · IPCC 2019, Vol. 4 · RothC-26.3 (Coleman & Jenkinson, 1996).', { size: 7.6, color: C.text3 });
 
         /* ---------- rodapé com paginação ---------- */
         const pages = doc.getNumberOfPages();

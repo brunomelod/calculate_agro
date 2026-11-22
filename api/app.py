@@ -2,6 +2,8 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
+
+NO_CACHE = {"Cache-Control": "no-cache"}   # páginas sempre revalidadas (scripts têm ?v=)
 from pydantic import BaseModel, Field, model_validator
 from typing import List, Optional, Literal
 import logging
@@ -48,9 +50,10 @@ class ManagementIn(BaseModel):
     tillage: Tillage = "conventional"
     cover_crop: bool = False
     organic_amendment: bool = False
+    pasture_condition: Literal["nominal", "high_intensity", "severely_degraded", "improved"] = "nominal"
 
     def to_core(self) -> Management:
-        return Management(self.tillage, self.cover_crop, self.organic_amendment)
+        return Management(self.tillage, self.cover_crop, self.organic_amendment, self.pasture_condition)
 
 
 class SoilLabIn(BaseModel):
@@ -125,13 +128,13 @@ SUMMARY_KEYS = (
 @app.get("/")
 async def site():
     """Site institucional."""
-    return FileResponse(str(web_dir / "site.html"))
+    return FileResponse(str(web_dir / "site.html"), headers=NO_CACHE)
 
 
 @app.get("/app")
 async def platform():
     """Plataforma (mapa + cálculo)."""
-    return FileResponse(str(web_dir / "index.html"))
+    return FileResponse(str(web_dir / "index.html"), headers=NO_CACHE)
 
 
 @app.post("/api/calculate")
@@ -246,12 +249,16 @@ def calculate_carbon_balance(request: AreaRequest):
                                      for i in range(len(traj["years"]))]
                 summary["trajectory"] = traj
                 summary["management_used"] = first["management_used"]
+                for key in ("region", "land_use", "soc_history", "calibration", "model"):
+                    if first.get(key) is not None:
+                        summary[key] = first[key]
                 if "scenario" in first:
                     scen = dict(first["scenario"])
                     for k in ("additional_tC_ha", "additional_tCO2e_ha", "additional_tCO2e_ha_yr"):
                         scen[k] = round(sum(t["scenario"][k] for t in ok_results) / ok, 3)
                     summary["scenario"] = scen
-                tile_warnings = {w for t in ok_results for w in t.get("warnings", []) if "SoilGrids" in w or "TerraClimate" in w}
+                tile_warnings = {w for t in ok_results for w in t.get("warnings", []) 
+                                 if any(k in w for k in ("SoilGrids", "TerraClimate", "MapBiomas", "Bioma", "calibração"))}
 
             warnings = sorted(tile_warnings) if ok > 0 else []
             if area_hectares > 1000:

@@ -8,21 +8,33 @@ const HARD_MAX_AREA_HA = 50000;
 const EARTH_RADIUS_M = 6371000;
 
 const CROP_LABELS = {
-    generic: 'Genérico', soybean: 'Soja', corn: 'Milho', soy_corn: 'Soja + milho safrinha', sugarcane: 'Cana-de-açúcar',
-    coffee: 'Café', cotton: 'Algodão', rice: 'Arroz', beans: 'Feijão', wheat: 'Trigo',
-    sorghum: 'Sorgo', cassava: 'Mandioca', pasture: 'Pastagem'
+    generic: 'Genérico', soybean: 'Soja', corn: 'Milho', soy_corn: 'Soja + milho safrinha', soy_wheat: 'Soja + trigo',
+    sugarcane: 'Cana-de-açúcar', coffee: 'Café', cotton: 'Algodão', rice: 'Arroz de sequeiro',
+    rice_irrigated: 'Arroz irrigado', beans: 'Feijão', wheat: 'Trigo', sorghum: 'Sorgo', cassava: 'Mandioca',
+    pasture: 'Pastagem', ilpf: 'Integração lavoura-pecuária', eucalyptus: 'Eucalipto'
 };
+const PASTURE_LABELS = {
+    nominal: 'Pastagem em boa condição', high_intensity: 'Pastejo intenso', severely_degraded: 'Pastagem severamente degradada',
+    improved: 'Pastagem melhorada'
+};
+const DOUBLE_CROPS = { soy_corn: ['Soja (safra)', 'Milho safrinha'], soy_wheat: ['Soja (verão)', 'Trigo (inverno)'] };
+const BIOME_COLORS = { cerrado: '#c08a2e', amazonia: '#1f7a4d', mata_atlantica: '#2f9e44', caatinga: '#b5651d',
+    pampa: '#7aa33a', pantanal: '#2a7fb8' };
+const LU_COLORS = { native_forest: '#1f6f3f', native_open: '#8db45a', pasture: '#e6c35c', annual: '#d98c3f',
+    perennial: '#a0522d', plantation: '#6b4f9e', other: '#adb5bd' };
 
 const TILLAGE_LABELS = { conventional: 'Preparo convencional', reduced: 'Cultivo mínimo', no_till: 'Plantio direto' };
-const UNTILLED_CROPS = new Set(['pasture', 'coffee']);
-const NO_YIELD_CROPS = new Set(['pasture', 'coffee']);
+const UNTILLED_CROPS = new Set(['pasture', 'coffee', 'eucalyptus', 'rice_irrigated']);
+const NO_YIELD_CROPS = new Set(['pasture', 'coffee', 'ilpf', 'eucalyptus']);
 const TONNE_ONLY_CROPS = new Set(['sugarcane', 'cassava', 'cotton']);   // produtividade em t/ha
 const LAB_UNIT_LABELS = { mo_pct: 'MO', mo_g_dm3: 'MO', c_pct: 'C org.', c_g_kg: 'C org.' };
 const LAB_UNIT_SUFFIX = { mo_pct: '%', mo_g_dm3: 'g/dm³', c_pct: '%', c_g_kg: 'g/kg' };
 
-function managementLabel(m) {
+function managementLabel(m, crop) {
     if (!m) return '–';
-    const parts = [TILLAGE_LABELS[m.tillage] || m.tillage];
+    crop = crop || state.lastResult?.request?.crop_type;
+    if (crop === 'pasture') return PASTURE_LABELS[m.pasture_condition] || PASTURE_LABELS.nominal;
+    const parts = [crop === 'rice_irrigated' ? 'Irrigado por inundação' : (UNTILLED_CROPS.has(crop) ? 'Sem revolvimento' : (TILLAGE_LABELS[m.tillage] || m.tillage))];
     if (m.cover_crop) parts.push('plantas de cobertura');
     if (m.organic_amendment) parts.push('adubação orgânica');
     return parts.join(' + ');
@@ -34,6 +46,7 @@ function readManagement(prefix) {
         tillage: $(id('tillage')).value,
         cover_crop: $(id('coverCrop')).checked,
         organic_amendment: $(id('organicAmendment')).checked,
+        pasture_condition: $(id('pastureCondition')).value,
     };
 }
 
@@ -299,12 +312,20 @@ function updateModeUI() {
 }
 
 function updateManagementUI() {
-    const untilled = UNTILLED_CROPS.has($('cropType').value);
+    const crop = $('cropType').value;
+    const untilled = UNTILLED_CROPS.has(crop);
+    const pasture = crop === 'pasture';
     ['tillage', 'scTillage'].forEach(id => {
         $(id).disabled = untilled;
         if (untilled) $(id).value = 'no_till';
+        $(id).closest('.field').classList.toggle('hidden', pasture);
     });
-    $('tillageNote').classList.toggle('hidden', !untilled);
+    document.querySelectorAll('.pasture-field').forEach(el => el.classList.toggle('hidden', !pasture));
+    document.querySelectorAll('.crop-only').forEach(el => el.classList.toggle('hidden', pasture));
+    $('tillageNote').textContent = crop === 'rice_irrigated'
+        ? 'Arroz irrigado: decomposição mais lenta nos meses de lâmina d\'água; o IPCC não aplica fatores de preparo.'
+        : 'Culturas perenes, eucalipto e pastagens: solo considerado sem revolvimento.';
+    $('tillageNote').classList.toggle('hidden', !untilled || pasture);
     $('mgmtScenario').classList.toggle('hidden', !$('scenarioToggle').checked);
     $('scenarioYearsOut').textContent = `${$('scenarioYears').value} anos`;
     document.querySelector('.step[data-step="3"]').classList.add('done');
@@ -323,9 +344,10 @@ function updateFarmerUI() {
     const noYield = NO_YIELD_CROPS.has(crop);
     $('yieldBlock').classList.toggle('hidden', noYield);
     $('yieldNA').classList.toggle('hidden', !noYield);
-    const double = crop === 'soy_corn';
+    const double = DOUBLE_CROPS[crop];
     $('yieldSecondField').classList.toggle('hidden', !double);
-    $('yieldMainLabel').textContent = double ? 'Soja (safra)' : (crop === 'sugarcane' ? 'Cana (t colmos/ha)' : (CROP_LABELS[crop] || 'Cultura principal'));
+    if (double) $('yieldSecondLabel').textContent = double[1];
+    $('yieldMainLabel').textContent = double ? double[0] : (crop === 'sugarcane' ? 'Cana (t colmos/ha)' : (CROP_LABELS[crop] || 'Cultura principal'));
     const tonneOnly = TONNE_ONLY_CROPS.has(crop);
     document.querySelector('.seg-btn[data-unit="sc_ha"]').disabled = tonneOnly;
     if (tonneOnly && state.yieldUnit !== 't_ha') setYieldUnit('t_ha');
@@ -399,7 +421,7 @@ async function calculateCarbonBalance(e) {
         if (!NO_YIELD_CROPS.has(crop)) {
             const maxY = state.yieldUnit === 'sc_ha' ? 300 : 200;
             payload.yield_main = readOptionalNumber('yieldMain', 0.1, maxY);
-            payload.yield_second = crop === 'soy_corn' ? readOptionalNumber('yieldSecond', 0.1, maxY) : null;
+            payload.yield_second = DOUBLE_CROPS[crop] ? readOptionalNumber('yieldSecond', 0.1, maxY) : null;
             payload.yield_unit = state.yieldUnit;
             if (payload.yield_second && !payload.yield_main) throw new Error('Informe também a produtividade da soja.');
         }
@@ -665,6 +687,74 @@ function sparklineHtml(ts, meanNdvi) {
       </div>`;
 }
 
+const SOIL_SOURCE_LABELS = {
+    mapbiomas_solo: 'MapBiomas Solo (30 m)', soilgrids_250m: 'SoilGrids (250 m)', 'mapbiomas_solo+soilgrids': 'MapBiomas Solo + SoilGrids',
+    lab: 'Laudo de laboratório', manual: 'Informado', default: 'Valor padrão'
+};
+const NDVI_SOURCE_LABELS = { sentinel2: 'Sentinel-2', 'sentinel2+landsat': 'Sentinel-2 + Landsat 8/9', landsat: 'Landsat 8/9' };
+
+function regimeLabel(region, mu) {
+    const t = region?.temperature_regime_label || 'Tropical';
+    return `${t} ${(region?.moisture_regime || mu?.climate_zone) === 'dry' ? 'seco' : 'úmido'}`;
+}
+
+function landUseStripHtml(lu) {
+    if (!lu || !Array.isArray(lu.segments) || !lu.segments.length) return '';
+    const y0 = lu.years[0], y1 = lu.years[lu.years.length - 1];
+    const span = Math.max(1, y1 - y0 + 1);
+    const segs = lu.segments.map(s => {
+        const w = (s.end - s.start + 1) / span * 100;
+        return `<i style="width:${w.toFixed(2)}%;background:${LU_COLORS[s.group] || '#adb5bd'}" title="${escapeHtml(s.label)}: ${s.start}–${s.end}"></i>`;
+    }).join('');
+    const legend = [...new Map(lu.segments.map(s => [s.group, s])).values()]
+        .map(s => `<span><i style="background:${LU_COLORS[s.group]}"></i>${escapeHtml(s.label)}</span>`).join('');
+    const conv = lu.conversion_year ? `<div class="lu-conv ${lu.recent_conversion ? 'warn' : ''}">Abertura da vegetação nativa em <strong>${lu.conversion_year}</strong>${lu.recent_conversion ? ' · solo ainda em transição' : ''}</div>` : '';
+    return `
+      <div class="lu-strip" role="img" aria-label="Uso da terra de ${y0} a ${y1}">${segs}</div>
+      <div class="lu-axis"><span>${y0}</span><span>${y1}</span></div>
+      <div class="chart-legend lu-legend">${legend}</div>
+      ${conv}`;
+}
+
+function socHistoryHtml(h) {
+    const vals = (h?.values_tC_ha || []).map(Number);
+    if (vals.length < 3) return '';
+    const W = 360, H = 46, pad = 4;
+    let min = Math.min(...vals), max = Math.max(...vals);
+    if (max - min < 2) { const m = (max + min) / 2; min = m - 1; max = m + 1; }
+    const pts = vals.map((v, i) => `${i ? 'L' : 'M'}${(pad + i * (W - 2 * pad) / (vals.length - 1)).toFixed(1)},${(H - pad - (v - min) / (max - min) * (H - 2 * pad)).toFixed(1)}`).join(' ');
+    const slope = h.slope_last_years_tC_ha_yr;
+    return `
+      <div class="soc-hist">
+        <div class="spark-meta"><span>Carbono do solo (MapBiomas Solo) ${h.years[0]}–${h.years[h.years.length - 1]}</span>
+          <span>Últimos ${h.window_years} anos: <strong>${slope > 0 ? '+' : ''}${fmt(slope, 2)} tC/ha/ano</strong></span></div>
+        <svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${pts}" fill="none" stroke="#8a5a2b" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+      </div>`;
+}
+
+function regionHtml(r) {
+    const reg = r.region;
+    if (!reg) return '';
+    const status = reg.calibration_status;
+    const badge = status === 'calibrated'
+        ? '<span class="pill pill-soft">Calibrado com experimentos locais</span>'
+        : '<span class="pill pill-warn">Calibração do Cerrado · incerteza ampliada</span>';
+    const color = BIOME_COLORS[reg.biome] || '#7c887e';
+    return `
+      <div class="region-card">
+        <div class="region-head">
+          <span class="biome-dot" style="background:${color}"></span>
+          <div>
+            <div class="region-title">Bioma ${escapeHtml(reg.biome_label || 'não identificado')}</div>
+            <div class="muted small">${escapeHtml(regimeLabel(reg, r.management_used))}${reg.elevation_m != null ? ` · ${fmt(reg.elevation_m, 0)} m de altitude` : ''}${reg.biome_source === 'ecorregiao_resolve' ? ' · bioma aproximado pela ecorregião' : ''}</div>
+          </div>
+          ${badge}
+        </div>
+        ${r.land_use ? `<div class="section-title" style="margin-top:4px">Uso da terra desde 1985 · MapBiomas</div>${landUseStripHtml(r.land_use)}` : ''}
+        ${socHistoryHtml(r.soc_history)}
+      </div>`;
+}
+
 function inputsHtml(r) {
     const req = state.lastResult?.request || {};
     const src = r.data_sources || {};
@@ -679,11 +769,13 @@ function inputsHtml(r) {
           <div><span>Biomassa (palhada e raízes)</span><span><strong>${r.biomass_source === 'yield' ? 'Produtividade informada' : 'Satélite (NDVI)'}</strong>${tag(r.biomass_source === 'yield')}</span></div>
           ${r.biomass_source === 'yield' ? `<div><span>Produtividade</span><strong>${fmt(req.yield_main, 1)}${req.yield_second ? ' + ' + fmt(req.yield_second, 1) : ''} ${req.yield_unit === 't_ha' ? 't/ha' : 'sc/ha'}</strong></div>` : ''}
           <div><span>Estoque de C inicial</span><span><strong>${fmt(Number(r.soc_stock_initial_tC_ha), 1)} tC/ha</strong>${tag(req.soc_stock != null || !!src.soil_lab)}</span></div>
+          ${src.soc_stock ? `<div><span>Fonte do solo</span><strong>${escapeHtml(SOIL_SOURCE_LABELS[src.soc_stock] || src.soc_stock)}</strong></div>` : ''}
           ${src.soil_lab && req.soil_lab ? `<div><span>Laudo de solo</span><strong style="text-align:right">${LAB_UNIT_LABELS[req.soil_lab.unit]} ${fmt(req.soil_lab.value, 2)} ${LAB_UNIT_SUFFIX[req.soil_lab.unit]} · 0–${fmt(src.soil_lab.depth_cm, 0)} cm${src.soil_lab.bulk_density ? ` · dens. ${fmt(src.soil_lab.bulk_density, 2)}${src.soil_lab.bulk_density_estimated ? ' (estimada)' : ''}` : ''}</strong></div>` : ''}
           <div><span>Argila (0–30 cm)</span><span><strong>${fmt(Number(r.clay_fraction_used) * 100, 1)}%</strong>${tag(req.clay_fraction != null)}</span></div>
           <div><span>Temperatura média</span><span><strong>${fmt(Number(r.temperature_used), 1)} °C</strong>${tag(req.temperature != null)}</span></div>
           <div><span>Precipitação anual</span><span><strong>${fmt(Number(r.precipitation_used), 0)} mm</strong>${tag(req.precipitation != null)}</span></div>
-          <div><span>Clima (fatores IPCC)</span><strong>Tropical ${mu.climate_zone === 'dry' ? 'seco' : 'úmido'}</strong></div>
+          <div><span>Clima (fatores IPCC)</span><strong>${escapeHtml(regimeLabel(r.region, mu))}</strong></div>
+          ${src.ndvi ? `<div><span>Imagens de satélite</span><strong>${escapeHtml(NDVI_SOURCE_LABELS[src.ndvi] || src.ndvi)}${r.ndvi_metadata?.months_with_data ? ` · ${r.ndvi_metadata.months_with_data} meses` : ''}</strong></div>` : ''}
           <div><span>Período das imagens</span><strong>${escapeHtml(req.start_date || '')} → ${escapeHtml(req.end_date || '')}</strong></div>
           ${src.climate_period ? `<div><span>Clima (TerraClimate)</span><strong>${escapeHtml(src.climate_period.start)} → ${escapeHtml(src.climate_period.end)}</strong></div>` : ''}
         </div>
@@ -702,7 +794,7 @@ function warningsHtml(warnings) {
 const methodNote = `
   <div class="notice notice-info">
     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-    <span>Modelo RothC-26.3 (mensal, 0–30 cm) calibrado para o Cerrado com experimentos de campo em Rio Verde/Montividiu-GO (Corbeels et al., 2016; erro de validação ~10%), com fatores de manejo do IPCC 2019 para clima tropical. Estimativa indicativa: intervalos de 95% por Monte Carlo sobre as incertezas de Sentinel-2, SoilGrids, TerraClimate e dos parâmetros. Não substitui análise de solo para certificação.</span>
+    <span>Modelo RothC-26.3 (mensal, 0–30 cm) calibrado para o Cerrado com experimentos de campo em Rio Verde/Montividiu-GO (Corbeels et al., 2016; erro de validação ~10%), fatores de manejo do IPCC 2019 por regime climático (tropical, subtropical e de altitude) e histórico de uso da terra do MapBiomas desde 1985. Bioma pelo IBGE; nos biomas ainda sem calibração própria, a margem de erro é ampliada. Estimativa indicativa: intervalos de 95% por Monte Carlo. Não substitui análise de solo para certificação.</span>
   </div>`;
 
 function displayResults(data) {
@@ -726,6 +818,7 @@ function displayResults(data) {
         })}
         ${warningsHtml(data.warnings)}
         ${scenarioHtml(data, data.area_hectares)}
+        ${regionHtml(data)}
         ${soilKpisHtml(data)}
         ${flowHtml(data, u)}
         ${sparklineHtml(data.ndvi_timeseries, data.ndvi_mean)}
@@ -772,6 +865,7 @@ function displayTilesResults(data) {
         </div>
         ${warningsHtml(data.warnings)}
         ${okVals.length ? scenarioHtml(summary, data.area_hectares) : ''}
+        ${okVals.length ? regionHtml(summary) : ''}
         ${okVals.length ? flowHtml(summary, null) : ''}
         <div>
           <div class="section-title">Tiles · clique para localizar no mapa</div>

@@ -27,6 +27,8 @@ K_HUM = 0.02
 K = np.array([K_DPM, K_RPM, K_BIO, K_HUM])
 
 DEFAULT_DEPTH_CM = 30.0
+# Arroz inundado: decomposição reduzida nos meses alagados (Shirato & Yokozawa, 2005)
+FLOODED_RATE_MODIFIER = 0.2
 
 
 # ----------------------------------------------------------------------------
@@ -165,6 +167,78 @@ def soil_cover_vector(months_covered: float):
     return c
 
 
+def _rate_modifier(temp_monthly, precip_monthly, pet_monthly, clay_pct, depth_cm, cover, rate_factor, flooded=None):
+    """a * b * c * fator (…, 12); nos meses alagados, b é substituído por 0,2."""
+    a = temperature_modifier(temp_monthly)
+    b = moisture_modifier(precip_monthly, pet_monthly, clay_pct, depth_cm)
+    if flooded is not None:
+        b = np.where(np.asarray(flooded, dtype=bool), FLOODED_RATE_MODIFIER, b)
+    rf = np.asarray(rate_factor, dtype=float)
+    rf = rf[..., None] if rf.ndim else rf
+    return a * b * np.asarray(cover, dtype=float) * rf
+
+
+def _monthly_input(annual_input_tc):
+    x = np.asarray(annual_input_tc, dtype=float)
+    return (x[..., None] if x.ndim else x) * np.ones(12) / 12.0
+
+
+def _run_history(clay_pct, temp_monthly, precip_monthly, pet_monthly, phases, depth_cm, past_scale, current_scale):
+    """Roda as fases; entradas das fases passadas × past_scale e da fase atual × current_scale."""
+    clay_pct = np.asarray(clay_pct, dtype=float)
+    f_bio, f_hum = clay_partition(clay_pct)
+    pools = None
+    last = len(phases) - 1
+    for i, ph in enumerate(phases):
+        scale = current_scale if i == last else past_scale
+        rate = _rate_modifier(temp_monthly, precip_monthly, pet_monthly, clay_pct, depth_cm,
+                              ph["cover"], ph["rate_factor"], ph.get("flooded"))
+        inp = np.asarray(ph["input"], dtype=float) * scale
+        A, b = annual_map(_monthly_matrices(rate, f_bio, f_hum), _input_vector(_monthly_input(inp), ph["dpm_rpm"]))
+        if pools is None:
+            pools = equilibrium_pools(A, b)
+            continue
+        for _ in range(int(ph["years"])):
+            pools = np.einsum('...ij,...j->...i', A, pools) + b
+    return pools
+
+
+def history_pools(soc_stock, clay_pct, temp_monthly, precip_monthly, pet_monthly, phases,
+                  depth_cm=DEFAULT_DEPTH_CM):
+    """
+    Compartimentos ativos atuais (…, 4), em tC/ha, coerentes com o histórico de
+    uso da terra E com o estoque medido.
+
+    phases: lista de dicts {years, input, dpm_rpm, cover, rate_factor, flooded?}
+    em ordem cronológica; a 1ª fase define o equilíbrio inicial (ex.: vegetação
+    nativa) e a última é o manejo atual.
+
+    O RothC é linear nas entradas: pools = s·P_passado + P_atual, onde P_atual
+    vem das entradas do manejo atual (conhecidas) e P_passado das fases
+    anteriores (entradas típicas, de nível incerto). Escolhe-se s para que o
+    estoque total bata com o medido. Assim, uma área aberta há 2 anos ainda
+    carrega o excesso de C da vegetação e perde mais rápido que uma aberta há
+    25 anos — o que reescalar só a forma não captura.
+    Se o estoque medido for menor do que o manejo atual sozinho explicaria
+    (s <= 0), cai para a forma do histórico reescalada.
+    """
+    soc_stock = np.asarray(soc_stock, dtype=float)
+    active_target = np.maximum(soc_stock - inert_organic_matter(soc_stock), 0.0)
+    p_past = _run_history(clay_pct, temp_monthly, precip_monthly, pet_monthly, phases, depth_cm, 1.0, 0.0)
+    p_cur = _run_history(clay_pct, temp_monthly, precip_monthly, pet_monthly, phases, depth_cm, 0.0, 1.0)
+    s = (active_target - p_cur.sum(-1)) / np.maximum(p_past.sum(-1), 1e-9)
+    ok = s > 0.05
+    pools = np.where(ok[..., None], np.maximum(s, 0.05)[..., None] * p_past + p_cur, 0.0)
+    shape = p_past + p_cur
+    scaled = shape * (active_target / np.maximum(shape.sum(-1), 1e-9))[..., None]
+    return np.where(ok[..., None], pools, scaled)
+
+
+def history_shape(clay_pct, temp_monthly, precip_monthly, pet_monthly, phases, depth_cm=DEFAULT_DEPTH_CM):
+    """Forma (não normalizada) dos compartimentos após o histórico, com as entradas típicas."""
+    return _run_history(clay_pct, temp_monthly, precip_monthly, pet_monthly, phases, depth_cm, 1.0, 1.0)
+
+
 def simulate(
     soc_stock,
     clay_pct,
@@ -179,6 +253,9 @@ def simulate(
     init_annual_input_tc=None,
     init_rate_factor=None,
     init_cover_monthly: Optional[Sequence[float]] = None,
+    init_shape=None,
+    flooded: Optional[Sequence[bool]] = None,
+    init_flooded: Optional[Sequence[bool]] = None,
     years: int = 1,
     depth_cm: float = DEFAULT_DEPTH_CM,
 ) -> Dict[str, np.ndarray]:
@@ -192,6 +269,9 @@ def simulate(
     - rate_factor: multiplicador das taxas de decomposição (efeito do preparo do solo)
     - init_rate_factor / init_cover_monthly: manejo usado para definir a
       distribuição inicial dos compartimentos (padrão: o mesmo da simulação)
+    - init_shape: distribuição inicial explícita (…, 4), ex. de history_shape();
+      tem prioridade sobre o equilíbrio
+    - flooded: 12 booleanos com os meses alagados (arroz irrigado)
 
     Retorna dict com trajetória anual de SOC total (…, years+1), respiração
     e entradas do 1º ano.
@@ -199,35 +279,32 @@ def simulate(
     soc_stock = np.asarray(soc_stock, dtype=float)
     clay_pct = np.asarray(clay_pct, dtype=float)
     cover = np.asarray(cover_monthly if cover_monthly is not None else np.full(12, 0.6), dtype=float)
-
-    a = temperature_modifier(temp_monthly)
-    b = moisture_modifier(precip_monthly, pet_monthly, clay_pct, depth_cm)
     f_bio, f_hum = clay_partition(clay_pct)
-
     cover0 = np.asarray(init_cover_monthly, dtype=float) if init_cover_monthly is not None else cover
 
-    def rate(rf, cov):
-        rf = np.asarray(rf, dtype=float)
-        rf = rf[..., None] if rf.ndim else rf
-        return a * b * cov * rf
+    def rate(rf, cov, fl):
+        return _rate_modifier(temp_monthly, precip_monthly, pet_monthly, clay_pct, depth_cm, cov, rf, fl)
 
-    monthly_input = np.asarray(annual_input_tc, dtype=float)
-    monthly_input = (monthly_input[..., None] if monthly_input.ndim else monthly_input) * np.ones(12) / 12.0
+    monthly_input = _monthly_input(annual_input_tc)
 
-    # Distribuição inicial: equilíbrio sob o manejo de referência, escalado ao estoque observado
-    rf0 = rate_factor if init_rate_factor is None else init_rate_factor
-    in0 = annual_input_tc if init_annual_input_tc is None else init_annual_input_tc
-    in0 = np.asarray(in0, dtype=float)
-    shape_input = np.maximum(in0, 1e-6)
-    shape_input = (shape_input[..., None] if shape_input.ndim else shape_input) * np.ones(12) / 12.0
-    A0, b0 = annual_map(_monthly_matrices(rate(rf0, cover0), f_bio, f_hum), _input_vector(shape_input, dpm_rpm_ratio))
-    eq = equilibrium_pools(A0, b0)
+    if init_shape is not None:
+        eq = np.asarray(init_shape, dtype=float)
+    else:
+        # Distribuição inicial: equilíbrio sob o manejo de referência, escalado ao estoque observado
+        rf0 = rate_factor if init_rate_factor is None else init_rate_factor
+        in0 = annual_input_tc if init_annual_input_tc is None else init_annual_input_tc
+        fl0 = flooded if init_flooded is None else init_flooded
+        shape_input = _monthly_input(np.maximum(np.asarray(in0, dtype=float), 1e-6))
+        A0, b0 = annual_map(_monthly_matrices(rate(rf0, cover0, fl0), f_bio, f_hum),
+                            _input_vector(shape_input, dpm_rpm_ratio))
+        eq = equilibrium_pools(A0, b0)
     iom = inert_organic_matter(soc_stock)
     active_target = np.maximum(soc_stock - iom, 0.0)
     pools = eq * (active_target / np.maximum(eq.sum(-1), 1e-9))[..., None]
 
     # Simulação para frente
-    A, bb = annual_map(_monthly_matrices(rate(rate_factor, cover), f_bio, f_hum), _input_vector(monthly_input, dpm_rpm_ratio))
+    A, bb = annual_map(_monthly_matrices(rate(rate_factor, cover, flooded), f_bio, f_hum),
+                       _input_vector(monthly_input, dpm_rpm_ratio))
     traj = [pools.sum(-1) + iom]
     p = pools
     for _ in range(years):
@@ -245,5 +322,6 @@ def simulate(
         "respiration_first_year": respiration_first,
         "iom": iom,
         "initial_pools": pools,
-        "rate_modifier_mean": np.mean(a * b * cover, axis=-1),
+        "rate_modifier_mean": np.mean(temperature_modifier(temp_monthly) * moisture_modifier(
+            precip_monthly, pet_monthly, clay_pct, depth_cm) * cover, axis=-1),
     }

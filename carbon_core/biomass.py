@@ -16,15 +16,19 @@ def ndvi_to_biomass(ndvi_mean: float, crop_type: str = "generic") -> float:
         "soybean": (12.0, 0.0, 0.0, 18.0),
         "corn": (15.0, 0.0, 0.0, 30.0),
         "soy_corn": (24.0, 0.0, 0.0, 40.0),   # duas safras no ano (heurístico)
+        "soy_wheat": (22.0, 0.0, 0.0, 36.0),  # soja (verão) + trigo (inverno)
         "sugarcane": (25.0, 0.0, 0.0, 60.0),
         "coffee": (10.0, 1.0, 0.0, 25.0),
         "cotton": (12.0, 0.0, 0.0, 20.0),
         "rice": (12.0, 0.0, 0.0, 22.0),
+        "rice_irrigated": (14.0, 0.0, 0.0, 24.0),
         "beans": (10.0, 0.0, 0.0, 16.0),
         "wheat": (11.0, 0.0, 0.0, 18.0),
         "sorghum": (12.0, 0.0, 0.0, 22.0),
         "cassava": (14.0, 0.0, 0.0, 35.0),
         "pasture": (8.0, 0.0, 0.0, 20.0),
+        "ilpf": (20.0, 0.0, 0.0, 35.0),       # soja + braquiária no mesmo ano
+        "eucalyptus": (22.0, 0.0, 0.0, 35.0), # produção aérea anual (madeira + folhas + galhos)
     }
 
     a, b, mn, mx = params.get(crop, params["generic"])

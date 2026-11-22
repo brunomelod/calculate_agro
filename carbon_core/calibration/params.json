@@ -76,5 +76,13 @@
     "ct_years_before_nt": 10,
     "climate": "TerraClimate 1991-2011 (média Rio Verde + Montividiu)",
     "soilgrids_clay_pct_sites": 37.8
+  },
+  "biomes": {
+    "cerrado": {
+      "k_scale": 0.6019,
+      "source": "Corbeels et al. (2016) Sci. Rep. 6:21450, doi:10.1038/srep21450 — Rio Verde/Montividiu (GO)",
+      "validation_rmse_tC_ha": 5.26,
+      "method": "equilíbrio do Cerrado nativo + validação em 14 talhões de plantio direto"
+    }
   }
 }
