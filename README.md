@@ -22,6 +22,37 @@ project-agro/
 └── .env                  # Credenciais (não commitado)
 ```
 
+## Modelo (v2 — adaptado ao Brasil)
+
+- **Motor:** RothC-26.3 mensal, camada 0–30 cm (`carbon_core/rothc.py`), vetorizado em numpy.
+- **Estoque inicial:** SoilGrids 250 m (C orgânico × densidade, 0–30 cm) ou valor de laboratório informado pelo usuário.
+- **Entrada de C:** biomassa aérea (NDVI Sentinel-2) → palhada + raízes + rizodeposição, por cultura (`carbon_core/management.py`). Inclui o sistema **soja + milho safrinha**.
+- **Manejo:** preparo (convencional / cultivo mínimo / plantio direto), plantas de cobertura e adubação orgânica, convertidos em parâmetros do RothC a partir dos fatores **IPCC 2019 para clima tropical** (seco < 1000 mm, úmido ≥ 1000 mm).
+- **Clima:** climatologia mensal do TerraClimate (temperatura, chuva, evapotranspiração) no período analisado.
+- **Cenários:** compara o manejo atual com um manejo alternativo a partir do mesmo estado inicial (padrão 20 anos) → carbono adicional da mudança de prática.
+- **Incerteza:** Monte Carlo vetorizado (2.000 amostras) — inclusive para o ganho do cenário.
+- O ΔSOC **pode ser negativo** (perda de carbono), diferente da versão anterior.
+- **Dados do produtor (opcionais):** produtividade (sc/ha ou t/ha, por safra) substitui o NDVI no cálculo da palhada; laudo de solo (MO ou C, profundidade, densidade) vira estoque de C 0–30 cm.
+
+### Calibração para o Cerrado
+
+`python -m carbon_core.calibration.cerrado` ajusta o RothC com dados de campo publicados e grava `carbon_core/calibration/params.json` (lido automaticamente pelo modelo).
+
+- **Dados:** Corbeels et al. (2016), *Sci. Rep.* 6:21450 — Cerrado nativo, preparo convencional e 14 talhões em plantio direto (1–21 anos) em Rio Verde e Montividiu (GO), em `carbon_core/calibration/data/`.
+- **Ajustado:** 1 parâmetro (`K_SCALE`, velocidade de decomposição) para que o Cerrado nativo fique em equilíbrio com o estoque medido. Resultado: **0,60** — o RothC padrão decompõe ~1,7× mais rápido que o observado no Cerrado.
+- **Validação independente** (14 talhões de plantio direto, não usados no ajuste): RMSE de ~5 tC/ha (~10%), contra ~24 tC/ha do RothC padrão.
+- **Clima e argila da calibração:** TerraClimate 1991–2011 e SoilGrids nas coordenadas do artigo (cache em `data/`; `--fetch` atualiza via Earth Engine).
+- **Limitações:** argila por talhão não publicada no texto (usada a do SoilGrids, ~38%); estoques de 0–40 cm convertidos para 0–30 cm (fração 0,79, sensibilidade 0,75–0,83); o modelo superestima a perda sob preparo convencional antigo (verificação: 37,5 vs 49 tC/ha). Novos experimentos podem ser adicionados ao CSV para ampliar a calibração.
+
+> Estimativa indicativa (pré-diagnóstico / monitoramento). Os parâmetros em `management.py` e `uncertainty.py` devem ser calibrados com dados de campo antes de uso para certificação.
+
+### Testes
+
+```bash
+pip install pytest fastapi httpx
+python -m pytest carbon_core/tests -q
+```
+
 ## Instalação
 
 1. Instale as dependências:

@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarbonBalance · Carbono no solo por satélite, calibrado para o Brasil</title>
+    <meta name="description" content="Diagnóstico de carbono no solo por talhão com Sentinel-2, SoilGrids e TerraClimate. Modelo RothC calibrado para o Cerrado. Simule o carbono adicional de cada mudança de manejo e entregue um relatório profissional ao produtor.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/site.css">
+</head>
+<body>
+
+<!-- ================= NAV ================= -->
+<header class="nav" id="nav">
+    <div class="container nav-inner">
+        <a href="/" class="logo" aria-label="CarbonBalance">
+            <span class="logo-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+            </span>
+            CarbonBalance
+        </a>
+        <nav class="nav-links" aria-label="Seções">
+            <a href="#como-funciona">Como funciona</a>
+            <a href="#recursos">Recursos</a>
+            <a href="#ciencia">Ciência</a>
+            <a href="#para-quem">Para quem</a>
+            <a href="#faq">Dúvidas</a>
+        </nav>
+        <a href="/app" class="btn btn-primary btn-sm">Abrir a plataforma</a>
+    </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <span class="eyebrow"><span class="dot"></span> RothC calibrado com experimentos de campo no Cerrado</span>
+            <h1>Quanto carbono o seu solo pode guardar? <span class="hl">Descubra em minutos, por talhão.</span></h1>
+            <p class="lead">
+                O CarbonBalance cruza imagens de satélite Sentinel-2, mapas de solo e 10 anos de clima para estimar
+                o balanço de carbono de cada área e projetar o ganho de cada mudança de manejo,
+                com margem de erro calculada e relatório pronto para o produtor.
+            </p>
+            <div class="hero-ctas">
+                <a href="/app" class="btn btn-primary btn-lg">
+                    Fazer um diagnóstico
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+                </a>
+                <a href="#como-funciona" class="btn btn-ghost btn-lg">Ver como funciona</a>
+            </div>
+            <ul class="hero-trust">
+                <li><strong>~10%</strong> de erro na validação de campo</li>
+                <li><strong>10 m</strong> de resolução de satélite</li>
+                <li><strong>Sem</strong> coleta obrigatória de solo</li>
+            </ul>
+        </div>
+
+        <!-- Mockup do produto -->
+        <div class="hero-visual" aria-hidden="true">
+            <div class="mock-window">
+                <div class="mock-bar"><i></i><i></i><i></i><span>carbonbalance · diagnóstico</span></div>
+                <div class="mock-body">
+                    <svg class="mock-map" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+                        <defs>
+                            <pattern id="rows" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+                                <rect width="8" height="8" fill="#355a2a"/><rect width="3" height="8" fill="#3f6b31"/>
+                            </pattern>
+                            <pattern id="rows2" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
+                                <rect width="7" height="7" fill="#6b5a35"/><rect width="2.5" height="7" fill="#7a6840"/>
+                            </pattern>
+                        </defs>
+                        <rect width="400" height="300" fill="#2c4a25"/>
+                        <polygon points="0,0 180,0 150,120 0,150" fill="url(#rows2)"/>
+                        <polygon points="180,0 400,0 400,110 160,130" fill="url(#rows)"/>
+                        <polygon points="0,150 150,120 170,300 0,300" fill="url(#rows)"/>
+                        <polygon points="160,130 400,110 400,300 170,300" fill="#4a7a3a"/>
+                        <path d="M0 152 L152 120 L172 300" stroke="#c9b98a" stroke-width="3" fill="none" opacity=".7"/>
+                        <g class="mock-tiles">
+                            <rect x="196" y="140" width="46" height="40" fill="#2f9e44"/>
+                            <rect x="242" y="140" width="46" height="40" fill="#74b816"/>
+                            <rect x="288" y="140" width="46" height="40" fill="#2f9e44"/>
+                            <rect x="196" y="180" width="46" height="40" fill="#f4c542"/>
+                            <rect x="242" y="180" width="46" height="40" fill="#2f9e44"/>
+                            <rect x="288" y="180" width="46" height="40" fill="#74b816"/>
+                            <rect x="196" y="220" width="46" height="40" fill="#74b816"/>
+                            <rect x="242" y="220" width="46" height="40" fill="#e8590c"/>
+                            <rect x="288" y="220" width="46" height="40" fill="#2f9e44"/>
+                        </g>
+                        <polygon points="190,134 340,128 344,266 192,268" fill="none" stroke="#fff" stroke-width="2.5"/>
+                        <g fill="#fff" stroke="#23853a" stroke-width="3">
+                            <circle cx="190" cy="134" r="5"/><circle cx="340" cy="128" r="5"/><circle cx="344" cy="266" r="5"/><circle cx="192" cy="268" r="5"/>
+                        </g>
+                    </svg>
+                    <div class="mock-card">
+                        <div class="mock-kpi">
+                            <span>Ganho com plantio direto + cobertura</span>
+                            <strong>+1,4 <small>tCO₂e/ha/ano</small></strong>
+                            <em>IC 95%: 0,9 a 1,9</em>
+                        </div>
+                        <svg viewBox="0 0 220 70" class="mock-chart">
+                            <path d="M4 50 C 60 46, 120 40, 216 34" stroke="#9aa79c" stroke-width="2" stroke-dasharray="4 3" fill="none"/>
+                            <path d="M4 50 C 50 34, 120 20, 216 10" stroke="#1c6dd0" stroke-width="2.5" fill="none"/>
+                            <path d="M4 50 C 50 34, 120 20, 216 10 L216 34 C 120 40, 60 46, 4 50 Z" fill="#1c6dd0" opacity=".1"/>
+                        </svg>
+                        <div class="mock-row"><span>Estoque atual</span><b>61,6 tC/ha</b></div>
+                        <div class="mock-row"><span>Total em 20 anos</span><b>2.212 tCO₂e</b></div>
+                        <div class="mock-pdf">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+                            CarbonBalance.pdf
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= FONTES ================= -->
+<section class="sources">
+    <div class="container">
+        <p>Dados públicos de referência mundial, integrados automaticamente</p>
+        <ul>
+            <li><b>Sentinel-2</b><span>ESA · Copernicus</span></li>
+            <li><b>SoilGrids</b><span>ISRIC · 250 m</span></li>
+            <li><b>TerraClimate</b><span>Clima mensal</span></li>
+            <li><b>Google Earth Engine</b><span>Processamento</span></li>
+            <li><b>IPCC 2019</b><span>Fatores de manejo</span></li>
+        </ul>
+    </div>
+</section>
+
+<!-- ================= PROBLEMA ================= -->
+<section class="section">
+    <div class="container split">
+        <div>
+            <span class="kicker">O desafio</span>
+            <h2>Medir carbono no solo ainda é caro, lento e não escala.</h2>
+        </div>
+        <div class="problem-list">
+            <div class="problem">
+                <span class="problem-num">01</span>
+                <div><h3>Amostragem cara</h3><p>Coletar e analisar solo em cada talhão custa caro e leva semanas, e muitas vezes nem se sabe se a área tem potencial.</p></div>
+            </div>
+            <div class="problem">
+                <span class="problem-num">02</span>
+                <div><h3>Modelos que não conhecem o Brasil</h3><p>Ferramentas importadas usam parâmetros de clima temperado e superestimam a decomposição em solos tropicais.</p></div>
+            </div>
+            <div class="problem">
+                <span class="problem-num">03</span>
+                <div><h3>Números sem margem de erro</h3><p>Uma estimativa sem incerteza não serve para decidir investimento, crédito nem programa de baixo carbono.</p></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= COMO FUNCIONA ================= -->
+<section class="section section-alt" id="como-funciona">
+    <div class="container">
+        <div class="section-head">
+            <span class="kicker">Como funciona</span>
+            <h2>Do desenho do talhão ao relatório em três passos</h2>
+        </div>
+        <div class="steps">
+            <article class="step">
+                <div class="step-icon">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>
+                </div>
+                <span class="step-n">Passo 1</span>
+                <h3>Desenhe a área</h3>
+                <p>Marque o talhão no mapa ou informe as coordenadas. Escolha a cultura, o período e o manejo atual.</p>
+            </article>
+            <article class="step">
+                <div class="step-icon">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.2 4.2l2.8 2.8M17 17l2.8 2.8M1 12h4M19 12h4M4.2 19.8 7 17M17 7l2.8-2.8"/></svg>
+                </div>
+                <span class="step-n">Passo 2</span>
+                <h3>Os dados chegam sozinhos</h3>
+                <p>NDVI de um ano inteiro sem nuvens, estoque de carbono e argila do solo, clima mensal de 10 anos. Tudo automático.</p>
+            </article>
+            <article class="step">
+                <div class="step-icon">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/></svg>
+                </div>
+                <span class="step-n">Passo 3</span>
+                <h3>Decida com números</h3>
+                <p>Veja o balanço atual, o ganho de cada mudança de manejo em 20 anos e baixe o relatório em PDF para o produtor.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- ================= RECURSOS ================= -->
+<section class="section" id="recursos">
+    <div class="container">
+        <div class="section-head">
+            <span class="kicker">Recursos</span>
+            <h2>Feito para quem precisa decidir no campo e no escritório</h2>
+        </div>
+        <div class="features">
+            <article class="feature feature-lg">
+                <div class="feature-copy">
+                    <h3>Simulador de manejo</h3>
+                    <p>Compare o manejo atual com plantio direto, plantas de cobertura ou adubação orgânica e veja quanto carbono adicional cada mudança gera em até 30 anos. É o número que convence o produtor, a trading e o banco.</p>
+                    <ul class="checks">
+                        <li>Projeção ano a ano do estoque de carbono</li>
+                        <li>Ganho por hectare e na área toda</li>
+                        <li>Intervalo de confiança do ganho</li>
+                    </ul>
+                </div>
+                <div class="feature-visual">
+                    <svg viewBox="0 0 320 180" class="fv-chart" aria-hidden="true">
+                        <g stroke="#e3e8e1"><line x1="30" x2="310" y1="30" y2="30"/><line x1="30" x2="310" y1="80" y2="80"/><line x1="30" x2="310" y1="130" y2="130"/></g>
+                        <path d="M30 120 C 100 118, 200 116, 310 115" stroke="#9aa79c" stroke-width="2.5" stroke-dasharray="6 5" fill="none"/>
+                        <path d="M30 120 C 90 90, 180 55, 310 38 L310 115 C 200 116, 100 118, 30 120 Z" fill="#1c6dd0" opacity=".1"/>
+                        <path d="M30 120 C 90 90, 180 55, 310 38" stroke="#1c6dd0" stroke-width="3" fill="none"/>
+                        <circle cx="310" cy="38" r="5" fill="#1c6dd0"/>
+                        <text x="300" y="26" text-anchor="end" font-size="12" font-weight="700" fill="#1c6dd0">+23 tCO₂e/ha</text>
+                        <text x="30" y="160" font-size="11" fill="#7c887e">hoje</text>
+                        <text x="310" y="160" font-size="11" text-anchor="end" fill="#7c887e">20 anos</text>
+                    </svg>
+                </div>
+            </article>
+            <article class="feature">
+                <div class="feature-icon fi-amber">★</div>
+                <h3>Dados do produtor</h3>
+                <p>Produtividade por safra (sc/ha) e laudo de solo (MO ou C) substituem as estimativas de satélite e deixam o resultado ainda mais preciso.</p>
+            </article>
+            <article class="feature">
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                </div>
+                <h3>Mapa por zonas</h3>
+                <p>O modo robusto divide a área em até 49 zonas e mostra um mapa de calor com onde o solo ganha e onde perde carbono.</p>
+            </article>
+            <article class="feature">
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+                </div>
+                <h3>Relatório em PDF</h3>
+                <p>Um clique gera o relatório CarbonBalance, com croqui da área, resultados, gráficos, parâmetros e metodologia, pronto para entregar.</p>
+            </article>
+            <article class="feature">
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <h3>Incerteza honesta</h3>
+                <p>Cada número vem com intervalo de confiança de 95%, calculado com 2.000 simulações. Avisos automáticos indicam quando um dado limita a precisão.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- ================= CIÊNCIA ================= -->
+<section class="section section-dark" id="ciencia">
+    <div class="container split split-center">
+        <div>
+            <span class="kicker kicker-light">Ciência por trás</span>
+            <h2>Um modelo de referência mundial, ajustado ao solo brasileiro.</h2>
+            <p class="muted-light">
+                Usamos o RothC, um dos modelos de carbono do solo mais usados no mundo, e o calibramos com medições
+                de campo publicadas em Rio Verde e Montividiu (GO): Cerrado nativo, preparo convencional e
+                14 talhões em plantio direto de 1 a 21 anos. A validação foi feita em talhões que o modelo não viu.
+            </p>
+            <ul class="sci-list">
+                <li><b>RothC-26.3</b> mensal, camada 0–30 cm</li>
+                <li><b>Fatores de manejo IPCC 2019</b> para clima tropical</li>
+                <li><b>Monte Carlo</b> com 2.000 simulações por consulta</li>
+                <li><b>Referência:</b> Corbeels et al., 2016, <i>Scientific Reports</i></li>
+            </ul>
+        </div>
+        <div class="metrics">
+            <div class="metric">
+                <strong>~10%</strong>
+                <span>de erro na validação independente em talhões de plantio direto</span>
+            </div>
+            <div class="metric">
+                <strong>4,6×</strong>
+                <span>menos erro que o RothC sem calibração (5 vs 24 tC/ha)</span>
+            </div>
+            <div class="metric">
+                <strong>12</strong>
+                <span>meses de NDVI com máscara de nuvem pixel a pixel</span>
+            </div>
+            <div class="metric">
+                <strong>10 anos</strong>
+                <span>de clima mensal observado em cada consulta</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= PARA QUEM ================= -->
+<section class="section" id="para-quem">
+    <div class="container">
+        <div class="section-head">
+            <span class="kicker">Para quem</span>
+            <h2>Uma ferramenta, vários usos no agro</h2>
+        </div>
+        <div class="audiences">
+            <article class="audience">
+                <h3>Consultores e agrônomos</h3>
+                <p>Ofereça diagnóstico de carbono como serviço e entregue um relatório profissional ao cliente.</p>
+            </article>
+            <article class="audience">
+                <h3>Cooperativas e tradings</h3>
+                <p>Priorize áreas para programas de baixo carbono e apoie relatórios de emissões da cadeia.</p>
+            </article>
+            <article class="audience">
+                <h3>Projetos de carbono</h3>
+                <p>Faça a triagem das fazendas com maior potencial antes de investir em amostragem de campo.</p>
+            </article>
+            <article class="audience">
+                <h3>Bancos e crédito rural</h3>
+                <p>Use indicadores de manejo e carbono como critério ESG para linhas de crédito verde.</p>
+            </article>
+            <article class="audience">
+                <h3>Produtores</h3>
+                <p>Entenda o potencial do seu solo e quanto cada prática pode valer no futuro mercado de carbono.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="section section-alt" id="faq">
+    <div class="container faq-wrap">
+        <div>
+            <span class="kicker">Dúvidas frequentes</span>
+            <h2>Transparência sobre o que o sistema faz e o que não faz</h2>
+        </div>
+        <div class="faq">
+            <details open>
+                <summary>Preciso coletar solo para usar?</summary>
+                <p>Não. Sem dados de campo, o sistema usa satélite, SoilGrids e TerraClimate. Se você tiver produtividade e laudo de solo, informe: a precisão aumenta.</p>
+            </details>
+            <details>
+                <summary>O resultado serve para emitir crédito de carbono?</summary>
+                <p>Não diretamente. Metodologias de certificação exigem amostragem de solo e verificação de terceiros. O CarbonBalance é um diagnóstico e simulador: indica onde e quanto vale investir, antes da amostragem.</p>
+            </details>
+            <details>
+                <summary>Funciona para qualquer região do Brasil?</summary>
+                <p>Funciona em todo o país, mas a calibração foi feita com experimentos do Cerrado, onde a precisão é maior. Novas regiões podem ser calibradas com dados de experimentos locais.</p>
+            </details>
+            <details>
+                <summary>Quais culturas são suportadas?</summary>
+                <p>Soja, milho, soja + milho safrinha, cana-de-açúcar, café, algodão, arroz, feijão, trigo, sorgo, mandioca e pastagem.</p>
+            </details>
+            <details>
+                <summary>Quanto tempo leva uma consulta?</summary>
+                <p>De 10 a 60 segundos no modo rápido. O modo por zonas leva alguns minutos, dependendo do número de zonas.</p>
+            </details>
+        </div>
+    </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section class="cta">
+    <div class="container cta-inner">
+        <div>
+            <h2>Descubra o potencial de carbono da próxima área.</h2>
+            <p>Desenhe o talhão, escolha o manejo e receba o relatório em minutos.</p>
+        </div>
+        <a href="/app" class="btn btn-light btn-lg">
+            Começar agora
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+    </div>
+</section>
+
+<footer class="footer">
+    <div class="container footer-inner">
+        <a href="/" class="logo logo-sm">
+            <span class="logo-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/></svg>
+            </span>
+            CarbonBalance
+        </a>
+        <p>Estimativas indicativas de carbono no solo. Não substituem análise de solo para certificação.</p>
+        <p class="footer-src">Dados: Copernicus Sentinel-2 · ISRIC SoilGrids · TerraClimate · Google Earth Engine</p>
+    </div>
+</footer>
+
+<script>
+    // Sombra na navegação ao rolar
+    const nav = document.getElementById('nav');
+    const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 8);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+</script>
+</body>
+</html>

@@ -5,7 +5,15 @@ import json
 import sys
 
 project_root = Path(__file__).parent.parent.parent
-service_account_file = project_root / "projeto-agro-481817-146d6c7a93ae.json"
+import os
+from .. import config as _config  # noqa: F401  (garante que o .env foi carregado)
+# Caminho da chave da Service Account do Earth Engine (configurável no .env)
+service_account_file = Path(os.getenv(
+    "GEE_SERVICE_ACCOUNT_FILE",
+    str(project_root / "projeto-agro-481817-146d6c7a93ae.json"),
+))
+if not service_account_file.is_absolute():
+    service_account_file = project_root / service_account_file
 
 _ee_initialized = False
 
@@ -110,3 +118,45 @@ def get_clay_fraction(
         print(f"⚠️  Erro ao buscar dados de solo do GEE: {e}")
         return 0.35
 
+
+
+_DEPTHS_0_30 = (("0-5cm", 5.0), ("5-15cm", 10.0), ("15-30cm", 15.0))
+
+
+def get_soil_properties(latitude: float, longitude: float) -> dict:
+    """
+    Propriedades do solo na camada 0-30 cm (SoilGrids 250 m), em uma chamada:
+      - clay_fraction: argila média ponderada pela espessura (0-1)
+      - soc_stock_tC_ha: estoque de C orgânico 0-30 cm (tC/ha)
+
+    Estoque = Σ COS(g/kg) * densidade(g/cm³) * espessura(cm) * 0.1
+    (unidades SoilGrids: soc em dg/kg, bdod em cg/cm³, clay em g/kg).
+    Levanta exceção se o ponto não tiver dado (ex.: água, área urbana).
+    """
+    _initialize_ee()
+    point = ee.Geometry.Point([longitude, latitude])
+
+    bands = []
+    for name in ("clay", "soc", "bdod"):
+        img = ee.Image(f"projects/soilgrids-isric/{name}_mean")
+        bands.append(img.select([f"{name}_{d}_mean" for d, _ in _DEPTHS_0_30]))
+    values = ee.Image.cat(bands).reduceRegion(
+        reducer=ee.Reducer.first(), geometry=point, scale=250, maxPixels=1e9
+    ).getInfo() or {}
+
+    clay_sum = soc_stock = thickness = 0.0
+    for depth, thick in _DEPTHS_0_30:
+        clay = values.get(f"clay_{depth}_mean")
+        soc = values.get(f"soc_{depth}_mean")
+        bd = values.get(f"bdod_{depth}_mean")
+        if clay is None or soc is None or bd is None or bd <= 0:
+            raise ValueError(f"SoilGrids sem dados para {latitude:.4f}, {longitude:.4f} ({depth})")
+        clay_sum += (clay / 1000.0) * thick
+        soc_stock += (soc / 10.0) * (bd / 100.0) * thick * 0.1
+        thickness += thick
+
+    return {
+        "clay_fraction": round(clay_sum / thickness, 3),
+        "soc_stock_tC_ha": round(soc_stock, 1),
+        "source": "soilgrids_250m",
+    }

@@ -3,142 +3,405 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Carbon Balance - Seleção de Área</title>
+    <title>CarbonBalance · Plataforma de diagnóstico</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>🌱 Carbon Balance Calculator</h1>
-            <p>Selecione uma área no mapa</p>
+<div class="app">
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="sidebar">
+        <header class="brand">
+            <a href="/" class="brand-link" title="Voltar ao site">
+                <div class="brand-logo" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                </div>
+                <div>
+                    <h1>CarbonBalance</h1>
+                    <p>Carbono no solo por talhão</p>
+                </div>
+            </a>
+            <span class="brand-badge" title="Modelo calibrado com experimentos de campo no Cerrado">RothC · Cerrado</span>
         </header>
 
-        <div class="content">
-            <div class="map-container">
-                <div id="map"></div>
-                <div class="map-controls">
-                    <button id="myLocationBtn" class="btn btn-secondary">📍 Minha Localização</button>
-                    <button id="clearBtn" class="btn btn-secondary">Limpar Área</button>
-                    <div class="area-info">
-                        <span id="areaDisplay">Área: 0.0000 ha</span>
+        <form id="carbonForm" class="form" novalidate>
+            <!-- 1. Área -->
+            <section class="card step" data-step="1">
+                <div class="step-head">
+                    <span class="step-num">1</span>
+                    <div>
+                        <h2>Área de interesse</h2>
+                        <p class="muted">Clique no mapa para marcar os vértices do talhão.</p>
                     </div>
                 </div>
 
-                <div id="tileResultsPanel" class="tile-panel hidden">
-                    <div class="tile-panel-header">
-                        <div>
-                            <strong>🧩 Resultados por Tile</strong>
-                            <div class="tile-panel-subtitle">Aparece no modo <strong>Tiles</strong>. Clique em um tile no mapa para destacar aqui.</div>
-                        </div>
-                        <div class="tile-panel-actions">
-                            <button type="button" id="toggleTileDetailsBtn" class="btn btn-secondary">Detalhes</button>
-                        </div>
+                <div class="area-stat">
+                    <div>
+                        <span class="area-label">Área selecionada</span>
+                        <span class="area-value" id="areaDisplay">0 ha</span>
                     </div>
-                    <div id="tileResultsContent" class="tile-panel-content"></div>
+                    <span class="pill" id="vertexCount">0 pontos</span>
                 </div>
-            </div>
+                <p class="area-warning hidden" id="areaWarning"></p>
 
-            <div class="form-container">
-                <form id="carbonForm">
-                    <div class="form-group">
-                        <label>Modo de Análise:</label>
-                        <div class="segmented" role="group" aria-label="Modo de análise">
-                            <label class="segmented-option">
-                                <input type="radio" name="analysisMode" value="center" checked>
-                                <span>Rápido (Centro)</span>
-                            </label>
-                            <label class="segmented-option">
-                                <input type="radio" name="analysisMode" value="tiles">
-                                <span>Robusto (Tiles)</span>
-                            </label>
-                        </div>
-                        <small class="help-text">
-                            Tiles calcula vários pontos dentro do polígono e gera mapa + média (mais representativo para áreas grandes).
-                        </small>
-                    </div>
-
-                    <div class="form-group" id="tilesOptions" style="display:none;">
-                        <label>Número máximo de tiles (1–49):</label>
-                        <input type="number" id="maxTiles" min="1" max="49" step="1" value="25">
-                    </div>
-
-                    <div class="form-group">
-                        <label>Ou informe coordenadas diretamente:</label>
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                            <div>
-                                <label style="font-size: 0.9em; display: block; margin-bottom: 5px;">Latitude:</label>
-                                <input type="number" id="latitude" step="0.0001" placeholder="Ex: -23.5505" style="width: 100%;">
-                            </div>
-                            <div>
-                                <label style="font-size: 0.9em; display: block; margin-bottom: 5px;">Longitude:</label>
-                                <input type="number" id="longitude" step="0.0001" placeholder="Ex: -46.6333" style="width: 100%;">
-                            </div>
-                        </div>
-                        <button type="button" id="useCoordinatesBtn" class="btn btn-secondary" style="margin-top: 10px; width: auto;">
-                            Usar Coordenadas
-                        </button>
-                    </div>
-                    
-                    <div id="locationInfo" style="margin-top: 10px; padding: 10px; background: #e7f3ff; border-radius: 5px; display: none; border-left: 4px solid #2196F3;">
-                        <strong>📍 Localização:</strong> <span id="locationName">Carregando...</span>
-                    </div>
-                    
-                    <div class="form-group" style="margin-top: 20px; padding-top: 20px; border-top: 2px solid #dee2e6;">
-                        <label>Data Inicial:</label>
-                        <input type="date" id="startDate" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Data Final:</label>
-                        <input type="date" id="endDate" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Cultura:</label>
-                        <select id="cropType" required>
-                            <option value="generic" selected>Genérico (padrão)</option>
-                            <option value="soybean">Soja</option>
-                            <option value="corn">Milho</option>
-                            <option value="sugarcane">Cana-de-açúcar</option>
-                            <option value="coffee">Café</option>
-                            <option value="cotton">Algodão</option>
-                            <option value="rice">Arroz</option>
-                            <option value="beans">Feijão</option>
-                            <option value="wheat">Trigo</option>
-                            <option value="sorghum">Sorgo</option>
-                            <option value="cassava">Mandioca</option>
-                            <option value="pasture">Pastagem</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Fração de Argila (0-1) - <small>Deixe em branco para buscar automaticamente</small>:</label>
-                        <input type="number" id="clayFraction" step="0.01" min="0" max="1" placeholder="Auto">
-                    </div>
-
-                    <div class="form-group">
-                        <label>Temperatura Média (°C) - <small>Deixe em branco para buscar automaticamente</small>:</label>
-                        <input type="number" id="temperature" step="0.1" placeholder="Auto">
-                    </div>
-
-                    <div class="form-group">
-                        <label>Precipitação Anual (mm) - <small>Deixe em branco para buscar automaticamente</small>:</label>
-                        <input type="number" id="precipitation" step="10" placeholder="Auto">
-                    </div>
-
-                    <button type="submit" id="calculateBtn" class="btn btn-primary" disabled>
-                        Calcular Balanço de Carbono
+                <div class="btn-row">
+                    <button type="button" id="undoBtn" class="btn btn-ghost" disabled title="Desfazer último ponto (Ctrl+Z)">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></svg>
+                        Desfazer
                     </button>
-                </form>
+                    <button type="button" id="clearBtn" class="btn btn-ghost" disabled>
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                        Limpar
+                    </button>
+                    <button type="button" id="myLocationBtn" class="btn btn-ghost">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+                        Minha localização
+                    </button>
+                </div>
 
-                <div id="results" class="results hidden"></div>
+                <details class="disclosure">
+                    <summary>Usar coordenadas (lat/lon)</summary>
+                    <div class="disclosure-body">
+                        <div class="grid-2">
+                            <label class="field">
+                                <span>Latitude</span>
+                                <input type="number" id="latitude" step="0.0001" placeholder="-23.5505">
+                            </label>
+                            <label class="field">
+                                <span>Longitude</span>
+                                <input type="number" id="longitude" step="0.0001" placeholder="-46.6333">
+                            </label>
+                        </div>
+                        <button type="button" id="useCoordinatesBtn" class="btn btn-secondary btn-block">Criar área ~2 ha neste ponto</button>
+                    </div>
+                </details>
+
+                <div id="locationInfo" class="location-info hidden">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                    <span id="locationName">Carregando...</span>
+                </div>
+            </section>
+
+            <!-- 2. Período e cultura -->
+            <section class="card step" data-step="2">
+                <div class="step-head">
+                    <span class="step-num">2</span>
+                    <div>
+                        <h2>Período e cultura</h2>
+                        <p class="muted">Janela de imagens Sentinel-2 analisada.</p>
+                    </div>
+                </div>
+
+                <div class="chips" role="group" aria-label="Atalhos de período">
+                    <button type="button" class="chip" data-months="6">6 meses</button>
+                    <button type="button" class="chip active" data-months="12">12 meses</button>
+                    <button type="button" class="chip" data-months="24">24 meses</button>
+                </div>
+
+                <div class="grid-2">
+                    <label class="field">
+                        <span>Data inicial</span>
+                        <input type="date" id="startDate" required>
+                    </label>
+                    <label class="field">
+                        <span>Data final</span>
+                        <input type="date" id="endDate" required>
+                    </label>
+                </div>
+                <p class="field-error hidden" id="dateError"></p>
+
+                <label class="field">
+                    <span>Cultura</span>
+                    <select id="cropType" required>
+                        <option value="generic" selected>Genérico (padrão)</option>
+                        <option value="soybean">Soja</option>
+                        <option value="corn">Milho</option>
+                        <option value="soy_corn">Soja + milho safrinha</option>
+                        <option value="sugarcane">Cana-de-açúcar</option>
+                        <option value="coffee">Café</option>
+                        <option value="cotton">Algodão</option>
+                        <option value="rice">Arroz</option>
+                        <option value="beans">Feijão</option>
+                        <option value="wheat">Trigo</option>
+                        <option value="sorghum">Sorgo</option>
+                        <option value="cassava">Mandioca</option>
+                        <option value="pasture">Pastagem</option>
+                    </select>
+                </label>
+            </section>
+
+            <!-- 3. Manejo -->
+            <section class="card step" data-step="3">
+                <div class="step-head">
+                    <span class="step-num">3</span>
+                    <div>
+                        <h2>Manejo do solo</h2>
+                        <p class="muted">Como a área é manejada hoje.</p>
+                    </div>
+                </div>
+
+                <div class="mgmt" id="mgmtCurrent">
+                    <label class="field">
+                        <span>Preparo do solo</span>
+                        <select id="tillage">
+                            <option value="conventional" selected>Convencional (aração/gradagem)</option>
+                            <option value="reduced">Cultivo mínimo</option>
+                            <option value="no_till">Plantio direto</option>
+                        </select>
+                    </label>
+                    <p class="muted small hidden" id="tillageNote">Culturas perenes e pastagens: solo considerado sem revolvimento.</p>
+                    <label class="check">
+                        <input type="checkbox" id="coverCrop">
+                        <span><strong>Plantas de cobertura</strong> na entressafra</span>
+                    </label>
+                    <label class="check">
+                        <input type="checkbox" id="organicAmendment">
+                        <span><strong>Adubação orgânica</strong> (esterco, cama de frango, composto)</span>
+                    </label>
+                </div>
+
+                <label class="switch-row">
+                    <input type="checkbox" id="scenarioToggle" checked>
+                    <span class="switch" aria-hidden="true"></span>
+                    <span><strong>Comparar com outro manejo</strong><br><span class="muted small">Projeta o carbono adicional da mudança de prática.</span></span>
+                </label>
+
+                <div class="mgmt mgmt-scenario" id="mgmtScenario">
+                    <div class="mgmt-scenario-head">Cenário alternativo</div>
+                    <label class="field">
+                        <span>Preparo do solo</span>
+                        <select id="scTillage">
+                            <option value="conventional">Convencional (aração/gradagem)</option>
+                            <option value="reduced">Cultivo mínimo</option>
+                            <option value="no_till" selected>Plantio direto</option>
+                        </select>
+                    </label>
+                    <label class="check">
+                        <input type="checkbox" id="scCoverCrop" checked>
+                        <span><strong>Plantas de cobertura</strong></span>
+                    </label>
+                    <label class="check">
+                        <input type="checkbox" id="scOrganicAmendment">
+                        <span><strong>Adubação orgânica</strong></span>
+                    </label>
+                    <label class="field">
+                        <span class="field-row">Horizonte da projeção <output id="scenarioYearsOut">20 anos</output></span>
+                        <input type="range" id="scenarioYears" min="5" max="30" step="5" value="20">
+                    </label>
+                </div>
+            </section>
+
+            <!-- 4. Modo -->
+            <section class="card step" data-step="4">
+                <div class="step-head">
+                    <span class="step-num">4</span>
+                    <div>
+                        <h2>Modo de análise</h2>
+                    </div>
+                </div>
+
+                <div class="mode-cards" role="radiogroup" aria-label="Modo de análise">
+                    <label class="mode-card">
+                        <input type="radio" name="analysisMode" value="center" checked>
+                        <span class="mode-title">Rápido</span>
+                        <span class="mode-desc">1 ponto no centro da área</span>
+                    </label>
+                    <label class="mode-card">
+                        <input type="radio" name="analysisMode" value="tiles">
+                        <span class="mode-title">Robusto</span>
+                        <span class="mode-desc">Grade de tiles + mapa de calor</span>
+                    </label>
+                </div>
+
+                <div id="tilesOptions" class="hidden">
+                    <label class="field">
+                        <span class="field-row">Máximo de tiles <output id="maxTilesOut">25</output></span>
+                        <input type="range" id="maxTiles" min="1" max="49" step="1" value="25">
+                    </label>
+                    <p class="muted small">Mais tiles = mais representativo, porém mais lento.</p>
+                </div>
+            </section>
+
+            <!-- Dados do produtor -->
+            <section class="card farmer-card">
+                <div class="step-head">
+                    <span class="step-num step-num-star" aria-hidden="true">★</span>
+                    <div>
+                        <h2>Dados do produtor <span class="pill pill-soft" id="farmerBadge">opcional</span></h2>
+                        <p class="muted">Deixam o resultado bem mais preciso que o satélite sozinho.</p>
+                    </div>
+                </div>
+
+                <div class="farmer-block" id="yieldBlock">
+                    <div class="farmer-block-head">
+                        <span>Produtividade da última safra</span>
+                        <div class="seg-mini" role="group" aria-label="Unidade de produtividade">
+                            <button type="button" class="seg-btn active" data-unit="sc_ha">sc/ha</button>
+                            <button type="button" class="seg-btn" data-unit="t_ha">t/ha</button>
+                        </div>
+                    </div>
+                    <div class="grid-2" id="yieldFields">
+                        <label class="field">
+                            <span id="yieldMainLabel">Cultura principal</span>
+                            <input type="number" id="yieldMain" step="0.1" min="0" max="300" placeholder="Ex.: 65">
+                        </label>
+                        <label class="field hidden" id="yieldSecondField">
+                            <span>Milho safrinha</span>
+                            <input type="number" id="yieldSecond" step="0.1" min="0" max="300" placeholder="Ex.: 110">
+                        </label>
+                    </div>
+                    <p class="muted small" id="yieldHint">Usada no lugar da estimativa por satélite para calcular palhada e raízes.</p>
+                </div>
+                <p class="muted small hidden" id="yieldNA">Para esta cultura a biomassa é estimada pelo satélite (NDVI).</p>
+
+                <div class="farmer-block">
+                    <div class="farmer-block-head"><span>Análise de solo (laudo)</span></div>
+                    <div class="grid-2">
+                        <label class="field">
+                            <span>Teor informado no laudo</span>
+                            <select id="labUnit">
+                                <option value="mo_pct" selected>Matéria orgânica (%)</option>
+                                <option value="mo_g_dm3">Matéria orgânica (g/dm³)</option>
+                                <option value="c_pct">Carbono orgânico (%)</option>
+                                <option value="c_g_kg">Carbono orgânico (g/kg)</option>
+                            </select>
+                        </label>
+                        <label class="field">
+                            <span>Valor</span>
+                            <input type="number" id="labValue" step="0.01" min="0" placeholder="Ex.: 3,2">
+                        </label>
+                        <label class="field">
+                            <span>Profundidade da amostra (cm)</span>
+                            <input type="number" id="labDepth" step="1" min="5" max="100" value="20">
+                        </label>
+                        <label class="field">
+                            <span>Argila (%)</span>
+                            <input type="number" id="clayPct" step="0.1" min="0" max="100" placeholder="Auto">
+                        </label>
+                        <label class="field" id="labDensityField">
+                            <span>Densidade (g/cm³) · opcional</span>
+                            <input type="number" id="labDensity" step="0.01" min="0.5" max="2" placeholder="Estimar">
+                        </label>
+                    </div>
+                    <p class="muted small">Amostra de 0–20 cm é extrapolada para 0–30 cm. Sem densidade, ela é estimada pela argila.</p>
+                </div>
+            </section>
+
+            <!-- Avançado -->
+            <section class="card">
+                <details class="disclosure flush">
+                    <summary>
+                        <span>Parâmetros avançados</span>
+                        <span class="pill pill-soft" id="advancedBadge">Automático</span>
+                    </summary>
+                    <div class="disclosure-body">
+                        <p class="muted small">Deixe em branco para buscar automaticamente (SoilGrids e TerraClimate via Google Earth Engine).</p>
+                        <label class="field">
+                            <span>Estoque de C 0–30 cm já calculado (tC/ha)</span>
+                            <input type="number" id="socStock" step="0.1" min="1" max="500" placeholder="Auto · tem prioridade sobre o laudo">
+                        </label>
+                        <div class="grid-2">
+                            <label class="field">
+                                <span>Temperatura média (°C)</span>
+                                <input type="number" id="temperature" step="0.1" min="-30" max="50" placeholder="Auto">
+                            </label>
+                            <label class="field">
+                                <span>Precipitação anual (mm)</span>
+                                <input type="number" id="precipitation" step="10" min="0" max="10000" placeholder="Auto">
+                            </label>
+                        </div>
+                    </div>
+                </details>
+            </section>
+
+            <div class="submit-bar">
+                <button type="submit" id="calculateBtn" class="btn btn-primary btn-block" disabled>
+                    <span class="btn-label">Calcular balanço de carbono</span>
+                </button>
+                <p class="submit-hint" id="submitHint">Marque pelo menos 3 pontos no mapa.</p>
             </div>
-        </div>
-    </div>
+        </form>
+    </aside>
 
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="/static/app.js"></script>
+    <!-- ============ MAPA ============ -->
+    <main class="map-area">
+        <div id="map"></div>
+
+        <!-- Busca de local -->
+        <form class="map-search" id="mapSearch" role="search" autocomplete="off">
+            <svg class="map-search-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="mapSearchInput" placeholder="Buscar município, fazenda ou -17.85, -51.05" aria-label="Buscar local no mapa">
+            <ul class="map-search-results hidden" id="mapSearchResults" role="listbox"></ul>
+        </form>
+
+        <!-- Camadas -->
+        <div class="map-layers" role="group" aria-label="Camada do mapa">
+            <button type="button" class="layer-btn active" data-layer="street" title="Mapa de ruas">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>
+                <span>Mapa</span>
+            </button>
+            <button type="button" class="layer-btn" data-layer="satellite" title="Imagem de satélite">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 7 9 3 5 7l4 4"/><path d="m17 11 4 4-4 4-4-4"/><path d="m8 12 4 4 6-6-4-4Z"/><path d="m16 8 3-3"/><path d="M9 21a6 6 0 0 0-6-6"/></svg>
+                <span>Satélite</span>
+            </button>
+            <button type="button" class="layer-btn" data-layer="hybrid" title="Satélite com nomes de lugares">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+                <span>Híbrido</span>
+            </button>
+        </div>
+
+        <!-- Ferramentas -->
+        <div class="map-tools" role="toolbar" aria-label="Ferramentas do mapa">
+            <button type="button" class="tool-btn" id="fitAreaBtn" title="Centralizar na área" aria-label="Centralizar na área" disabled>
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>
+            </button>
+            <button type="button" class="tool-btn" id="mapLocateBtn" title="Minha localização" aria-label="Minha localização">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
+            </button>
+        </div>
+
+        <!-- Dica de desenho -->
+        <div class="map-hint" id="mapHint">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l7 17 2-7 7-2z"/></svg>
+            <span id="mapHintText">Clique no mapa para começar a desenhar a área</span>
+        </div>
+
+        <!-- Coordenadas do cursor -->
+        <div class="map-coords" id="mapCoords" aria-hidden="true">–</div>
+
+        <div class="map-legend hidden" id="mapLegend">
+            <div class="legend-title">ΔSOC por tile (tC/ha)</div>
+            <div class="legend-bar"></div>
+            <div class="legend-scale"><span id="legendMin">–</span><span id="legendMax">–</span></div>
+        </div>
+
+        <!-- Painel de resultados -->
+        <section id="results" class="results-panel hidden" aria-live="polite">
+            <header class="results-head">
+                <h2 id="resultsTitle">Resultados</h2>
+                <div class="results-actions">
+                    <button type="button" id="downloadBtn" class="pdf-btn hidden" title="Baixar relatório CarbonBalance em PDF">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 12v6M9 15l3 3 3-3"/></svg>
+                        <span>Baixar PDF</span>
+                    </button>
+                    <button type="button" id="closeResultsBtn" class="icon-btn" title="Fechar" aria-label="Fechar resultados">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </header>
+            <div id="resultsBody" class="results-body"></div>
+        </section>
+    </main>
+</div>
+
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="/static/report.js"></script>
+<script src="/static/app.js"></script>
 </body>
 </html>
-

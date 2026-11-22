@@ -2,9 +2,12 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from typing import List, Optional, Literal
+import logging
+import os
 import sys
+from datetime import date
 from pathlib import Path
 
 project_root = Path(__file__).parent.parent
@@ -14,15 +17,18 @@ web_dir = project_root / "web"
 static_dir = web_dir / "static"
 
 from carbon_core.carbon_balance import calculate_annual_carbon_balance_from_location
+from carbon_core.management import Management, TILLAGE_OPTIONS, yield_to_tonnes
 from carbon_core.config import SENTINEL_HUB_CLIENT_ID, SENTINEL_HUB_CLIENT_SECRET
 from api.utils import calculate_polygon_area, get_polygon_center, validate_area_limit, generate_tile_centers
 
-app = FastAPI(title="Carbon Balance API", version="1.0.0")
+logger = logging.getLogger("carbon_api")
+
+app = FastAPI(title="Carbon Balance API", version="2.0.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=[o.strip() for o in os.getenv("CORS_ORIGINS", "*").split(",")],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -35,26 +41,101 @@ class Coordinate(BaseModel):
     lon: float = Field(..., ge=-180, le=180)
 
 
+Tillage = Literal["conventional", "reduced", "no_till"]
+
+
+class ManagementIn(BaseModel):
+    tillage: Tillage = "conventional"
+    cover_crop: bool = False
+    organic_amendment: bool = False
+
+    def to_core(self) -> Management:
+        return Management(self.tillage, self.cover_crop, self.organic_amendment)
+
+
+class SoilLabIn(BaseModel):
+    """Dados do laudo de análise de solo."""
+    value: float = Field(..., gt=0, le=1000, description="Teor de MO ou C, na unidade indicada")
+    unit: Literal["mo_pct", "mo_g_dm3", "c_pct", "c_g_kg"] = "mo_pct"
+    depth_cm: float = Field(20.0, ge=5, le=100, description="Profundidade da amostra (cm)")
+    bulk_density: Optional[float] = Field(None, ge=0.5, le=2.0, description="Densidade do solo (g/cm³)")
+
+    @model_validator(mode="after")
+    def plausible(self):
+        limits = {"mo_pct": 25, "c_pct": 15, "c_g_kg": 150, "mo_g_dm3": 250}
+        if self.value > limits[self.unit]:
+            raise ValueError(f"Valor de {self.value} fora do esperado para a unidade {self.unit}")
+        return self
+
+
 class AreaRequest(BaseModel):
-    coordinates: List[Coordinate] = Field(..., min_items=3)
-    start_date: str
-    end_date: str
+    coordinates: List[Coordinate] = Field(..., min_length=3)
+    start_date: date
+    end_date: date
     crop_type: str = "generic"
     analysis_mode: Literal["center", "tiles"] = "center"
     max_tiles: int = Field(25, ge=1, le=49)
     clay_fraction: Optional[float] = Field(None, ge=0, le=1)
-    temperature: Optional[float] = None
-    precipitation: Optional[float] = None
+    temperature: Optional[float] = Field(None, ge=-30, le=50)
+    precipitation: Optional[float] = Field(None, ge=0, le=10000)
+    soc_stock: Optional[float] = Field(None, gt=0, le=500, description="Estoque de C 0-30 cm medido (tC/ha)")
+    management: ManagementIn = ManagementIn()
+    scenario: Optional[ManagementIn] = None
+    scenario_years: int = Field(20, ge=1, le=100)
+    yield_main: Optional[float] = Field(None, gt=0, le=300, description="Produtividade (safra principal)")
+    yield_second: Optional[float] = Field(None, gt=0, le=300, description="Produtividade da 2ª safra (safrinha)")
+    yield_unit: Literal["sc_ha", "t_ha"] = "sc_ha"
+    soil_lab: Optional[SoilLabIn] = None
+
+    @model_validator(mode="after")
+    def check_dates(self):
+        if self.start_date >= self.end_date:
+            raise ValueError("A data inicial deve ser anterior à data final")
+        if self.end_date > date.today():
+            raise ValueError("A data final não pode estar no futuro")
+        return self
+
+
+def _model_kwargs(request: "AreaRequest") -> dict:
+    return dict(
+        start_date=request.start_date.isoformat(),
+        end_date=request.end_date.isoformat(),
+        client_id=SENTINEL_HUB_CLIENT_ID,
+        client_secret=SENTINEL_HUB_CLIENT_SECRET,
+        crop_type=request.crop_type,
+        clay_fraction=request.clay_fraction,
+        temperature=request.temperature,
+        precipitation=request.precipitation,
+        soc_stock=request.soc_stock,
+        management=request.management.to_core(),
+        scenario=request.scenario.to_core() if request.scenario else None,
+        years=request.scenario_years,
+        yield_main_t=yield_to_tonnes(request.yield_main, request.yield_unit) if request.yield_main else None,
+        yield_second_t=yield_to_tonnes(request.yield_second, request.yield_unit) if request.yield_second else None,
+        soil_lab=request.soil_lab.model_dump() if request.soil_lab else None,
+    )
+
+
+SUMMARY_KEYS = (
+    "biomass_t_ha", "carbon_input_tC_ha", "carbon_loss_tC_ha",
+    "delta_soc_tC_ha", "co2e_t_ha", "soc_stock_initial_tC_ha",
+)
 
 
 @app.get("/")
-async def root():
-    index_path = web_dir / "index.html"
-    return FileResponse(str(index_path))
+async def site():
+    """Site institucional."""
+    return FileResponse(str(web_dir / "site.html"))
+
+
+@app.get("/app")
+async def platform():
+    """Plataforma (mapa + cálculo)."""
+    return FileResponse(str(web_dir / "index.html"))
 
 
 @app.post("/api/calculate")
-async def calculate_carbon_balance(request: AreaRequest):
+def calculate_carbon_balance(request: AreaRequest):
     if len(request.coordinates) < 3:
         raise HTTPException(status_code=400, detail="Mínimo de 3 coordenadas necessário")
     
@@ -107,14 +188,8 @@ async def calculate_carbon_balance(request: AreaRequest):
             ok = 0
             errors = 0
 
-            sums = {
-                "biomass_t_ha": 0.0,
-                "carbon_input_tC_ha": 0.0,
-                "stabilized_carbon_tC_ha": 0.0,
-                "carbon_loss_tC_ha": 0.0,
-                "delta_soc_tC_ha": 0.0,
-                "co2e_t_ha": 0.0,
-            }
+            sums = {k: 0.0 for k in SUMMARY_KEYS}
+            ok_results = []
 
             for c in centers:
                 tile_id = c["id"]
@@ -132,17 +207,12 @@ async def calculate_carbon_balance(request: AreaRequest):
                     r = calculate_annual_carbon_balance_from_location(
                         latitude=lat,
                         longitude=lon,
-                        start_date=request.start_date,
-                        end_date=request.end_date,
-                        client_id=SENTINEL_HUB_CLIENT_ID,
-                        client_secret=SENTINEL_HUB_CLIENT_SECRET,
-                        crop_type=request.crop_type,
-                        clay_fraction=request.clay_fraction,
-                        temperature=request.temperature,
-                        precipitation=request.precipitation,
-                        buffer_size=tile_buffer_deg
+                        buffer_size=tile_buffer_deg,
+                        n_simulations=500,
+                        **_model_kwargs(request),
                     )
                     ok += 1
+                    ok_results.append(r)
                     for k in sums:
                         sums[k] += float(r.get(k, 0.0))
 
@@ -167,8 +237,23 @@ async def calculate_carbon_balance(request: AreaRequest):
             if ok > 0:
                 for k, v in sums.items():
                     summary[k] = round(v / ok, 3)
+                # trajetórias e cenário: média dos tiles válidos
+                first = ok_results[0]
+                traj = {"years": first["trajectory"]["years"]}
+                for key in ("baseline_tC_ha", "scenario_tC_ha"):
+                    if key in first["trajectory"]:
+                        traj[key] = [round(sum(t["trajectory"][key][i] for t in ok_results) / ok, 2)
+                                     for i in range(len(traj["years"]))]
+                summary["trajectory"] = traj
+                summary["management_used"] = first["management_used"]
+                if "scenario" in first:
+                    scen = dict(first["scenario"])
+                    for k in ("additional_tC_ha", "additional_tCO2e_ha", "additional_tCO2e_ha_yr"):
+                        scen[k] = round(sum(t["scenario"][k] for t in ok_results) / ok, 3)
+                    summary["scenario"] = scen
+                tile_warnings = {w for t in ok_results for w in t.get("warnings", []) if "SoilGrids" in w or "TerraClimate" in w}
 
-            warnings = []
+            warnings = sorted(tile_warnings) if ok > 0 else []
             if area_hectares > 1000:
                 warnings.append(
                     "Modo Tiles ativo: resultados são estimados por amostragem (grid) dentro do polígono e agregados por média. "
@@ -193,15 +278,8 @@ async def calculate_carbon_balance(request: AreaRequest):
         result = calculate_annual_carbon_balance_from_location(
             latitude=center_lat,
             longitude=center_lon,
-            start_date=request.start_date,
-            end_date=request.end_date,
-            client_id=SENTINEL_HUB_CLIENT_ID,
-            client_secret=SENTINEL_HUB_CLIENT_SECRET,
-            crop_type=request.crop_type,
-            clay_fraction=request.clay_fraction,
-            temperature=request.temperature,
-            precipitation=request.precipitation,
-            buffer_size=buffer_size
+            buffer_size=buffer_size,
+            **_model_kwargs(request),
         )
 
         result["area_hectares"] = base_meta["area_hectares"]
@@ -209,7 +287,7 @@ async def calculate_carbon_balance(request: AreaRequest):
         result["analysis_mode"] = "center"
         result["buffer_size_degrees_used"] = buffer_size
 
-        warnings = []
+        warnings = list(result.get("warnings", []))
         if area_hectares > 1000:
             warnings.append(
                 "Área grande: clima/solo são amostrados apenas no centroide e o NDVI é calculado em um buffer quadrado ao redor do centro. "
@@ -220,8 +298,11 @@ async def calculate_carbon_balance(request: AreaRequest):
 
         return result
     
+    except HTTPException:
+        raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.exception("Falha no cálculo")
+        raise HTTPException(status_code=502, detail=f"Falha ao obter dados ou calcular: {str(e).splitlines()[0][:300]}")
 
 
 @app.get("/api/health")

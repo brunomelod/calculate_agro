@@ -1,0 +1,80 @@
+{
+  "k_scale": 0.6019,
+  "diagnostic_ct_rate_rejected": 0.434,
+  "ipcc_ct_rate_equivalent": 1.1,
+  "source": "Corbeels et al. (2016) Sci. Rep. 6:21450, doi:10.1038/srep21450 — Rio Verde/Montividiu (GO)",
+  "calibrated_on": "2026-11-22",
+  "fit": {
+    "cerrado_obs": 59.8,
+    "cerrado_model": 59.8,
+    "ct25_obs": 49.059000000000005,
+    "ct25_model": 37.5
+  },
+  "fit_uncalibrated": {
+    "cerrado_model": 35.8,
+    "ct25_model": 19.1
+  },
+  "validation_nt": {
+    "n": 14,
+    "rmse_tC_ha": 5.26,
+    "bias_tC_ha": -2.24,
+    "rrmse_pct": 9.7,
+    "trajectory": [
+      44.5,
+      46.2,
+      47.5,
+      48.5,
+      49.3,
+      50.0,
+      50.6,
+      51.1,
+      51.5,
+      51.9,
+      52.2,
+      52.5,
+      52.8,
+      53.1,
+      53.3,
+      53.5,
+      53.7,
+      53.9,
+      54.1,
+      54.3,
+      54.5,
+      54.7
+    ]
+  },
+  "validation_nt_uncalibrated": {
+    "rmse_tC_ha": 24.28,
+    "bias_tC_ha": -23.75,
+    "rrmse_pct": 44.6
+  },
+  "sensitivity_ct_years_rmse": {
+    "7": 4.95,
+    "10": 5.26,
+    "15": 6.35
+  },
+  "sensitivity_depth_fraction": {
+    "0.75": {
+      "k_scale": 0.634,
+      "rmse": 5.01
+    },
+    "0.79": {
+      "k_scale": 0.602,
+      "rmse": 5.26
+    },
+    "0.83": {
+      "k_scale": 0.573,
+      "rmse": 5.52
+    }
+  },
+  "nt_rate_first_10y_tC_ha_yr": 0.77,
+  "assumptions": {
+    "clay_pct": 37.75,
+    "depth_cm": 30.0,
+    "fraction_0_30_of_0_40": 0.79,
+    "ct_years_before_nt": 10,
+    "climate": "TerraClimate 1991-2011 (média Rio Verde + Montividiu)",
+    "soilgrids_clay_pct_sites": 37.8
+  }
+}

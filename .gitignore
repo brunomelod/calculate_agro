@@ -1,5 +1,7 @@
 .env
-*.json
+# chaves/credenciais (Service Account do Earth Engine etc.) na raiz do projeto
+/*.json
+projeto-agro-*.json
 __pycache__/
 *.pyc
 *.pyo

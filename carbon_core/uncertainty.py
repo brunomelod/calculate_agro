@@ -1,135 +1,119 @@
-import numpy as np
-from typing import Dict, Tuple
-from .constants import FC, CO2_EQ
-from .biomass import ndvi_to_biomass
-from .soil import stabilization_factor
+"""
+Propagação de incerteza por Monte Carlo, vetorizada.
 
+Em vez de um laço Python por simulação, todas as amostras rodam juntas no
+RothC (arrays de tamanho N). 2.000 amostras levam poucos milissegundos.
+
+Desvios-padrão assumidos (relativos, salvo indicação) — revisar/calibrar:
+"""
+from typing import Dict, Optional
+
+import numpy as np
+
+from . import rothc
+from .biomass import ndvi_to_biomass
+from .constants import CO2_EQ
 
 UNCERTAINTIES = {
-    "ndvi": 0.10,
-    "clay_fraction": 0.15,
-    "temperature": 0.05,
+    "ndvi": 0.10,                # erro do NDVI médio (nuvem, mistura de pixels)
+    "biomass_model": 0.25,       # NDVI -> biomassa (heurístico, não calibrado)
+    "biomass_from_yield": 0.10,  # produtividade informada -> biomassa (IC, umidade)
+    "input_model": 0.20,         # IC, R:S, rizodeposição
+    "clay_fraction": 0.15,       # SoilGrids
+    "temperature_abs_c": 1.0,    # desvio absoluto em °C (não relativo)
     "precipitation": 0.10,
-    "biomass_model": 0.25,
-    "fc_constant": 0.02,
-    "stabilization_model": 0.10,
-    "decomposition_model": 0.20,
-    "co2_constant": 0.001
+    "soc_stock_soilgrids": 0.25, # SoilGrids 250 m tem erro alto em escala de talhão
+    "soc_stock_measured": 0.10,  # análise de laboratório informada pelo usuário
+    "decomposition_rate": 0.15,  # taxas do RothC em clima tropical
 }
 
 
-def monte_carlo_carbon_balance(
-    ndvi_mean: float,
-    clay_fraction: float,
-    temperature: float,
-    precipitation: float,
-    crop_type: str = "generic",
-    n_simulations: int = 10000,
-    random_seed: int = None
-) -> Dict[str, float]:
-    """
-    Calcula balanço de carbono usando Monte Carlo para propagação de incertezas.
-    
-    Gera n_simulations cenários aleatórios considerando as incertezas de cada
-    variável de entrada e modelo, retornando estatísticas do resultado.
-    
-    Args:
-        ndvi_mean: Valor médio de NDVI
-        clay_fraction: Fração de argila (0-1)
-        temperature: Temperatura média (°C)
-        precipitation: Precipitação anual (mm)
-        n_simulations: Número de simulações (padrão: 10000)
-        random_seed: Seed para reprodutibilidade (opcional)
-    
-    Returns:
-        dict com valores médios e intervalos de confiança 95%
-    """
-    if random_seed is not None:
-        np.random.seed(random_seed)
-    
-    results = {
-        "biomass": [],
-        "carbon_input": [],
-        "stabilized_carbon": [],
-        "carbon_loss": [],
-        "delta_soc": [],
-        "co2e": []
-    }
-    
-    for _ in range(n_simulations):
-        ndvi_sim = np.random.normal(
-            ndvi_mean,
-            abs(ndvi_mean * UNCERTAINTIES["ndvi"])
-        )
-        ndvi_sim = max(0, min(1, ndvi_sim))
-        
-        clay_sim = np.random.normal(
-            clay_fraction,
-            abs(clay_fraction * UNCERTAINTIES["clay_fraction"])
-        )
-        clay_sim = max(0, min(1, clay_sim))
-        
-        temp_sim = np.random.normal(
-            temperature,
-            abs(temperature * UNCERTAINTIES["temperature"])
-        )
-        
-        precip_sim = np.random.normal(
-            precipitation,
-            abs(precipitation * UNCERTAINTIES["precipitation"])
-        )
-        precip_sim = max(0, precip_sim)
-        
-        biomass_sim = ndvi_to_biomass(ndvi_sim, crop_type=crop_type)
-        carbon_input_sim = biomass_sim * FC
-        f_stab_sim = stabilization_factor(clay_sim)
-        stabilized_c_sim = carbon_input_sim * f_stab_sim
-        
-        base_rate = 0.08
-        temp_factor = 1 + (temp_sim - 20) * 0.02
-        temp_factor = max(temp_factor, 0.7)
-        moisture_factor = 1 + (precip_sim - 1000) * 0.0003
-        moisture_factor = max(moisture_factor, 0.7)
-        losses_sim = stabilized_c_sim * base_rate * temp_factor * moisture_factor
-        
-        delta_soc_sim = stabilized_c_sim - losses_sim
-        co2e_sim = delta_soc_sim * CO2_EQ
-        
-        results["biomass"].append(biomass_sim)
-        results["carbon_input"].append(carbon_input_sim)
-        results["stabilized_carbon"].append(stabilized_c_sim)
-        results["carbon_loss"].append(losses_sim)
-        results["delta_soc"].append(delta_soc_sim)
-        results["co2e"].append(co2e_sim)
-    
-    def calculate_stats(values: list) -> Dict[str, float]:
-        mean = np.mean(values)
-        std = np.std(values)
-        lower = np.percentile(values, 2.5)
-        upper = np.percentile(values, 97.5)
-        uncertainty_pct = (std / mean * 100) if mean != 0 else 0
-        
-        return {
-            "mean": round(mean, 3),
-            "std": round(std, 3),
-            "ci_95_lower": round(lower, 3),
-            "ci_95_upper": round(upper, 3),
-            "uncertainty_pct": round(uncertainty_pct, 1)
-        }
-    
+def _stats(values: np.ndarray) -> Dict[str, float]:
+    mean = float(np.mean(values))
+    std = float(np.std(values))
     return {
-        "biomass_t_ha": calculate_stats(results["biomass"]),
-        "carbon_input_tC_ha": calculate_stats(results["carbon_input"]),
-        "stabilized_carbon_tC_ha": calculate_stats(results["stabilized_carbon"]),
-        "carbon_loss_tC_ha": calculate_stats(results["carbon_loss"]),
-        "delta_soc_tC_ha": calculate_stats(results["delta_soc"]),
-        "co2e_t_ha": calculate_stats(results["co2e"])
+        "mean": round(mean, 3),
+        "std": round(std, 3),
+        "ci_95_lower": round(float(np.percentile(values, 2.5)), 3),
+        "ci_95_upper": round(float(np.percentile(values, 97.5)), 3),
+        "uncertainty_pct": round(std / abs(mean) * 100, 1) if abs(mean) > 1e-9 else None,
     }
 
 
-def estimate_uncertainty() -> float:
+def monte_carlo(
+    *,
+    ndvi_mean: float,
+    crop_type: str,
+    input_per_biomass: float,
+    input_factor: float,
+    clay_fraction: float,
+    climate: Dict[str, list],
+    soc_stock: float,
+    soc_measured: bool,
+    dpm_rpm: float,
+    cover: np.ndarray,
+    rate_factor: float,
+    scenario: Optional[dict] = None,
+    years: int = 20,
+    n_simulations: int = 2000,
+    random_seed: Optional[int] = 42,
+    biomass_fixed: Optional[float] = None,
+) -> Dict[str, Dict[str, float]]:
     """
-    Retorna incerteza padrão do modelo (±%).
-    Mantido para compatibilidade.
+    input_per_biomass: tC de entrada por t de biomassa aérea (antes do fator de manejo).
+    scenario: {"input_factor", "rate_factor", "cover"} do manejo alternativo.
     """
-    return 0.20
+    rng = np.random.default_rng(random_seed)
+    n = n_simulations
+    u = UNCERTAINTIES
+
+    if biomass_fixed is not None:
+        # produtividade medida: incerteza bem menor que a do NDVI
+        biomass = biomass_fixed * np.clip(rng.normal(1.0, u["biomass_from_yield"], n), 0.5, None)
+    else:
+        ndvi = np.clip(rng.normal(ndvi_mean, abs(ndvi_mean) * u["ndvi"], n), 0.0, 1.0)
+        biomass = np.array([ndvi_to_biomass(v, crop_type) for v in ndvi])
+        biomass *= np.clip(rng.normal(1.0, u["biomass_model"], n), 0.2, None)
+    inputs = biomass * input_per_biomass * np.clip(rng.normal(1.0, u["input_model"], n), 0.2, None)
+
+    clay_pct = np.clip(rng.normal(clay_fraction, clay_fraction * u["clay_fraction"], n), 0.01, 0.95) * 100
+    t_off = rng.normal(0.0, u["temperature_abs_c"], n)[:, None]
+    p_mul = np.clip(rng.normal(1.0, u["precipitation"], n), 0.3, None)[:, None]
+    temp = np.asarray(climate["temp"])[None, :] + t_off
+    precip = np.asarray(climate["precip"])[None, :] * p_mul
+    pet = np.asarray(climate["pet"])[None, :] * (1.0 + 0.04 * t_off)  # PET cresce ~4%/°C
+
+    soc_sd = u["soc_stock_measured"] if soc_measured else u["soc_stock_soilgrids"]
+    soc = np.clip(rng.normal(soc_stock, soc_stock * soc_sd, n), 5.0, None)
+    rate_mul = np.clip(rng.normal(1.0, u["decomposition_rate"], n), 0.3, None)
+
+    base_input = inputs * input_factor
+    base = rothc.simulate(
+        soc, clay_pct, temp, precip, pet, base_input,
+        dpm_rpm_ratio=dpm_rpm, cover_monthly=cover,
+        rate_factor=rate_factor * rate_mul, years=years,
+    )
+    delta = base["delta_soc_first_year"]
+
+    out = {
+        "biomass_t_ha": _stats(biomass),
+        "carbon_input_tC_ha": _stats(base_input),
+        "carbon_loss_tC_ha": _stats(base["respiration_first_year"]),
+        "delta_soc_tC_ha": _stats(delta),
+        "co2e_t_ha": _stats(delta * CO2_EQ),
+        "soc_stock_initial_tC_ha": _stats(soc),
+    }
+
+    if scenario:
+        scen = rothc.simulate(
+            soc, clay_pct, temp, precip, pet, inputs * scenario["input_factor"],
+            dpm_rpm_ratio=dpm_rpm, cover_monthly=scenario["cover"],
+            rate_factor=scenario["rate_factor"] * rate_mul,
+            init_rate_factor=rate_factor * rate_mul, init_cover_monthly=cover,
+            years=years,
+        )
+        additional = scen["soc_trajectory"][:, -1] - base["soc_trajectory"][:, -1]
+        out["scenario_additional_tC_ha"] = _stats(additional)
+        out["scenario_additional_tCO2e_ha_yr"] = _stats(additional * CO2_EQ / years)
+
+    return out
